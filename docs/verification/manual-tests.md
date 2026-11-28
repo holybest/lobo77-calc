@@ -25,3 +25,4 @@
 | ST-042 | SWR-034 | 운영 서버(인터넷), v0.1.2 | 2026-11-28 | Claude | 통과: 없는 경로 GET·POST → 404 |
 | ST-043 | SWR-034 | 같음 | 2026-11-28 | Claude | 통과: `/`에 POST·PUT·DELETE → 405. 응답 헤더 Server에 버전 없음, nosniff·no-referrer 있음 |
 | ST-035 | SWR-021 | 운영 서버 sshd 기록(journalctl -u ssh) | 2026-11-28 | Claude | 통과: v0.1.2 배포 시각(22:51:04) 로그인 성공은 `lobo77deploy`(CI 키 지문 SHA256:4V+Wbx…)뿐. 사람 계정 `ubuntu` 로그인은 배포 뒤(22:55:44) |
+| ST-034b | SWR-021 | GitHub release 실행 46150962081(v0.1.2) | 2026-11-28 | Claude | 통과: 승인 1회(holybest) 뒤 digest(sha256:4c6bec354411…)로 배포, STEP pull·replace·check-root·check-version·cleanup OK(이전 v0.1.1 컨테이너 보관 뒤 정리), 인터넷에서 v0.1.2 확인 |
