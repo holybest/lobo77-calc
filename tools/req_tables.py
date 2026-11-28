@@ -1,0 +1,120 @@
+"""Doorstop 요구사항 항목(reqs/)에서 SW 요구사항 명세서의 표를 만든다.
+
+docs/requirements/software.md 안의 생성 구간(<!-- gen:이름 --> ~ <!-- /gen:이름 -->)만 고친다.
+사용: python3 tools/req_tables.py          # 파일 갱신
+      python3 tools/req_tables.py --check  # 갱신이 필요하면 종료 코드 1 (CI용)
+추적: SWR-059
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRS = ROOT / "docs/requirements/software.md"
+TYPES = ["기능", "품질", "제한", "제약"]
+ST_HEAD = "\n\n시스템 테스트 개요:\n\n"
+IN_HEAD = "\n\n인스펙션 개요:\n\n"
+
+
+def bullets(text: str) -> list[str]:
+    return [line[2:] for line in text.splitlines() if line.startswith("- ")]
+
+
+def load(doc: str) -> list[dict]:
+    """reqs/<doc>/ 아래 항목을 ID 순으로 읽는다."""
+    items = []
+    for path in sorted((ROOT / "reqs" / doc).glob("*.md")):
+        _, front, body = path.read_text(encoding="utf-8").split("---\n", 2)
+        item = yaml.safe_load(front)
+        item["uid"] = path.stem
+        body = body.strip()
+        if body.startswith("# "):  # Doorstop markdown 형식: 첫 줄 '# 제목'이 header
+            item["header"], _, body = body[2:].partition("\n\n")
+        body, _, insp = body.partition(IN_HEAD)
+        item["text"], _, st = body.partition(ST_HEAD)
+        item["st_lines"] = bullets(st)
+        item["st"] = [line.split(" ", 1)[0] for line in item["st_lines"]]
+        item["insp"] = bullets(insp)
+        item["parents"] = [next(iter(link)) for link in item.get("links") or []]
+        item["path"] = path.relative_to(ROOT).as_posix()
+        items.append(item)
+    return items
+
+
+def cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ")
+
+
+def trace(item: dict) -> str:
+    parents = ", ".join(item["parents"])
+    if item.get("rationale"):
+        item["rationale"] = cell(str(item["rationale"]).strip())
+    if item.get("rationale"):
+        label = "근거" if item["parents"] else "파생"
+        return f"{parents} ({label}: {item['rationale']})" if parents else f"파생: {item['rationale']}"
+    return parents
+
+
+def req_section(swr: list[dict], typ: str) -> str:
+    out = []
+    for s in [s for s in swr if s["type"] == typ]:
+        lines = [f"#### {s['uid']} {s['header']}", "",
+                 f"- 유형: {s['type']}" + (f" — {s['quality']}" if s.get("quality") else ""),
+                 f"- 요구사항: {s['text']}",
+                 f"- 추적: {trace(s)}",
+                 f"- 우선순위: {s['priority']} / 등급: {s['grade']} / 검증 방법: {s['verification']} / 상태: {s['status']}"]
+        if s["st_lines"]:
+            lines.append("- 시스템 테스트 개요:")
+            lines += [f"  - {line}" for line in s["st_lines"]]
+        if s["insp"]:
+            lines.append(f"- 인스펙션 개요: {' '.join(s['insp'])}")
+        lines.append(f"- 항목 파일: [{s['path']}](../../{s['path']})")
+        out.append("\n".join(lines) + "\n")
+    return "\n".join(out)
+
+
+def verification(swr: list[dict]) -> str:
+    out = ["| SW 요구사항 | 유형 | 등급 | 검증 방법 | 시스템 테스트 | 인스펙션 | 상태 |", "|---|---|---|---|---|---|---|"]
+    out += [f"| {s['uid']} | {s['type']} | {s['grade']} | {s['verification']} | {', '.join(s['st']) or '—'} | "
+            f"{'있음' if s['insp'] else '—'} | {s['status']} |" for s in swr]
+    return "\n".join(out)
+
+
+def traceability(upper: list[dict], swr: list[dict]) -> str:
+    head = ["| 상위 요구사항 | SW 요구사항 | 유형 | 구성요소·인터페이스 (v3) | 상세 설계 (v4) | 코드 (v5) | 단위 테스트 (v6) | 통합 테스트 (v7) | 시스템 테스트 (v8) | 인수 기준 (v9) |",
+            "|---|---|---|---|---|---|---|---|---|---|"]
+    rows = []
+    for u in upper:
+        for s in [s for s in swr if u["uid"] in s["parents"]]:
+            rows.append(f"| {u['uid']} | {s['uid']} | {s['type']} | | | | | | {', '.join(s['st']) or '인스펙션'} | {', '.join(u.get('at') or []) or '—'} |")
+    for s in [s for s in swr if not s["parents"]]:
+        rows.append(f"| (파생) | {s['uid']} | {s['type']} | | | | | | {', '.join(s['st']) or '인스펙션'} | — |")
+    return "\n".join(head + rows)
+
+
+def main() -> int:
+    upper = load("stk") + load("con") + load("lim")
+    swr = load("swr")
+    parts = {f"req-{t}": req_section(swr, t) for t in TYPES}
+    parts["verification"] = verification(swr)
+    parts["trace"] = traceability(upper, swr)
+    src = SRS.read_text(encoding="utf-8")
+    new = src
+    for name, body in parts.items():
+        new = re.sub(rf"(<!-- gen:{name} -->\n).*?(<!-- /gen:{name} -->)",
+                     lambda m: m.group(1) + body + "\n" + m.group(2), new, flags=re.S)
+    if "--check" in sys.argv:
+        if new != src:
+            print("software.md의 생성 구간이 reqs/와 다르다. python3 tools/req_tables.py를 실행하라.")
+            return 1
+        return 0
+    SRS.write_text(new, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
