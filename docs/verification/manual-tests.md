@@ -20,3 +20,4 @@
 | ST-057 | SWR-040, SWR-014 | iPhone Safari(민수님), 인터넷 → 서버 v0.1.1(http://<서버IP>/). PC 브라우저로 로컬 미리보기도 확인 | 2026-11-28 | 민수님 | 통과(iPhone Safari 화면 표시·동작): "iPhone Safari에서 뜨는 것 확인했고, … 정상 동작하는 것 확인했어." iPad Safari·안드로이드·PC Edge, 새로고침 유지의 개별 확인은 기록 없음 |
 | ST-041 | SWR-033 | Lightsail 서버 재부팅(민수님 "나머지 진행해") | 2026-11-28 | Claude | 통과: 운영체제 부팅 22:15:07 → 컨테이너 시작 22:15:17(10초, 기준 5분). 재부팅 명령부터 인터넷 응답까지 25초, 버전 v0.1.1 유지 |
 | ST-028b | SWR-017 | GitHub PR #9(일부러 린트 위반, 필수 검사 checks 실패) | 2026-11-28 | 민수님 | 통과: 소유자(관리자) 계정으로 열었을 때 "Required checks failing", "Merge pull request" 버튼 비활성, 우회 선택지 없음(화면 확인). PR #9는 병합하지 않고 닫음 |
+| ST-034b | SWR-021 | GitHub release 실행 46150962081(v0.1.2) | 2026-11-28 | Claude | 통과: 승인 1회(holybest) 뒤 digest(sha256:4c6bec354411…)로 배포, STEP pull·replace·check-root·check-version·cleanup OK(이전 v0.1.1 컨테이너 보관 뒤 정리), 인터넷에서 v0.1.2 확인 |
