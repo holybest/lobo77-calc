@@ -302,3 +302,54 @@ test('ST-037 입력 응답 100ms 이하', async ({ page }) => {
   });
   expect(worst).toBeLessThanOrEqual(100);
 });
+
+/**
+ * @test ST-045 여러 기기 동시 사용
+ * @brief 목적: 두 기기(브라우저 컨텍스트)가 동시에 써도 서로의 게임에 영향이 없는지 확인한다
+ * @par 입력
+ *   기기 A: 5, 기기 B: 22
+ * @par 절차
+ *   1. 독립된 두 컨텍스트로 연다
+ *   2. 번갈아 누르고 각자 새로고침한다
+ * @par 예상 출력
+ *   A 5 진행, B 22 종료, 새로고침 뒤에도 각자 유지
+ * @see SWR-041
+ */
+test('ST-045 두 기기의 게임은 서로 섞이지 않는다', async ({ browser, baseURL }) => {
+  const options = { baseURL: baseURL ?? '' };
+  const devices = [await browser.newContext(options), await browser.newContext(options)];
+  const [a, b] = await Promise.all(devices.map((context) => context.newPage()));
+  if (!a || !b) throw new Error('page');
+  await a.goto('/');
+  await b.goto('/');
+  await press(a, [5]);
+  await press(b, [22]);
+  await a.reload();
+  await b.reload();
+  await expect(total(a)).toHaveText('5');
+  await expect(total(b)).toHaveText('22');
+  await expect(over(b)).toBeVisible();
+  await Promise.all(devices.map((context) => context.close()));
+});
+
+/**
+ * @test ST-050 서버로 상태를 보내지 않음
+ * @brief 목적: 처음 화면을 받은 뒤 게임을 진행해도 서버로 가는 요청이 없는지 확인한다
+ * @par 입력
+ *   화면을 연 뒤 5, 6, NEW, 22
+ * @par 절차
+ *   1. 연 뒤부터 요청을 기록한다
+ *   2. 버튼을 누른다
+ * @par 예상 출력
+ *   기록된 요청 0건
+ * @see SWR-055, SWR-013
+ */
+test('ST-050 게임 중 서버 요청이 없다', async ({ page }) => {
+  await open(page);
+  await expect(total(page)).toHaveText('0');
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(`${request.method()} ${request.url()}`));
+  await press(page, [5, 6, 'NEW', 22]);
+  await expect(over(page)).toBeVisible();
+  expect(requests).toEqual([]);
+});

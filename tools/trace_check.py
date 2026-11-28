@@ -10,7 +10,10 @@
   - 검증 방법에 I가 있는데 인스펙션 통과 기록이 없는 SWR
   - 필수 산출물 목록(docs/process/artifacts.md)의 파일과 '승인 기록' 절(SWR-023)
 
-사용: python3 tools/trace_check.py [--release]
+- 배포 뒤(--post-release, 실패 처리)
+  - verify_stage가 post-release인 SWR만 위 시험·인스펙션 기록 조건으로 검사한다(CR-001)
+
+사용: python3 tools/trace_check.py [--release | --post-release]
 """
 from __future__ import annotations
 
@@ -34,6 +37,18 @@ def load_items(doc: str) -> dict[str, dict]:
         data["links"] = [next(iter(link)) for link in data.get("links") or []]
         items[path.stem] = data
     return items
+
+
+def manual_refs(path: str = "docs/verification/manual-tests.md") -> dict[str, list[str]]:
+    """수동 시험 기록의 요구사항 → ST ID(결과와 무관하게 영향 분석용)."""
+    refs: dict[str, list[str]] = {}
+    file = ROOT / path
+    for line in file.read_text(encoding="utf-8").splitlines() if file.exists() else []:
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) > 1 and cells[0].startswith("ST-"):
+            for uid in SWR_ID.findall(cells[1]):
+                refs.setdefault(uid, []).append(f"수동 {cells[0]}")
+    return refs
 
 
 def passed_rows(path: str, column: int) -> set[str]:
@@ -75,6 +90,8 @@ def artifact_problems() -> list[str]:
 
 def main() -> int:
     release = "--release" in sys.argv
+    post_release = "--post-release" in sys.argv
+    gate = release or post_release
     swr = load_items("swr")
     upper = {**load_items("stk"), **load_items("con"), **load_items("lim")}
     errors: list[str] = []
@@ -98,6 +115,9 @@ def main() -> int:
                 errors.append(f"{where}: 없는 요구사항 ID {uid}")
             tested.setdefault(uid, []).append(where)
 
+    for uid, refs in manual_refs().items():
+        tested.setdefault(uid, [])
+        tested[uid] = tested[uid] + [r for r in refs if r not in tested[uid]]
     changed = doorstop_changed()
     if changed:
         impacted = {uid for uid in swr if uid in changed or set(swr[uid]["links"]) & changed}
@@ -107,9 +127,13 @@ def main() -> int:
 
     manual = passed_rows("docs/verification/manual-tests.md", 1)
     inspected = passed_rows("docs/verification/inspections.md", 0)
+    auto = {uid for uid, refs in tested.items() if any(not r.startswith("수동") for r in refs)}
     for uid, item in swr.items():
+        stage_post = item.get("verify_stage") == "post-release"
+        if (release and stage_post) or (post_release and not stage_post):
+            continue
         methods = str(item.get("verification", ""))
-        if "T" in methods and uid not in tested and uid not in manual:
+        if "T" in methods and uid not in auto and uid not in manual:
             gated.append(f"{uid}: 시험(T) 기록 없음(자동 테스트·수동 시험 통과 기록 모두 없음)")
         if "I" in methods and uid not in inspected:
             gated.append(f"{uid}: 인스펙션 통과 기록 없음")
@@ -119,10 +143,10 @@ def main() -> int:
     for line in errors:
         print(f"ERROR {line}")
     for line in gated:
-        print(f"{'ERROR' if release else 'WARN '} {line}")
+        print(f"{'ERROR' if gate else 'WARN '} {line}")
     print(f"SWR {len(swr)}, 상위 {len(upper)}, 테스트 {len(tests)}, "
-          f"오류 {len(errors)}, {'release 오류' if release else '경고'} {len(gated)}")
-    return 1 if errors or (release and gated) else 0
+          f"오류 {len(errors)}, {'게이트 오류' if gate else '경고'} {len(gated)}")
+    return 1 if errors or (gate and gated) else 0
 
 
 if __name__ == "__main__":
