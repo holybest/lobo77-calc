@@ -2,8 +2,8 @@
 
 > 소프트웨어 요구사항 명세서(영문 약어 SRS)는 [이해관계자 요구사항 명세서](stakeholder.md)의 "원하는 것"을 개발자가 만들고 시험자가 합격·불합격을 가릴 수 있는 문장으로 바꾼 문서다. V모델 v2 단계 산출물이며, v8 시스템 테스트의 합격 기준이 된다.
 
-- 버전: 1.0 / 상태: **기준선**(2026-11-28 민수님 승인)
-- 변경 이력: 0.1 최초 초안 → 0.2 1차 리뷰 지적 27건 반영 → 0.3 2차 리뷰 지적 17건 반영 → 1.0 승인(내용 변경 없음, 항목 상태를 기준선으로)([리뷰 기록](reviews/2026-11-28-srs-review.md))
+- 버전: 1.1 / 상태: **기준선**(1.0: 2026-11-28 민수님 승인, 1.1: CR-001 일괄 승인)
+- 변경 이력: 0.1 최초 초안 → 0.2 1차 리뷰 지적 27건 반영 → 0.3 2차 리뷰 지적 17건 반영 → 1.0 승인(내용 변경 없음, 항목 상태를 기준선으로) → 1.1 [CR-001](../changes/CR-001-post-release-verification.md)(SWR-018 단서, 6개 항목 verify_stage)([리뷰 기록](reviews/2026-11-28-srs-review.md))
 - 상위 문서: [이해관계자 요구사항 명세서](stakeholder.md) 1.0(기준선, 2026-11-28 승인)
 - 위험 등급: 문서 전체 B. 요구사항별 등급은 각 항목에 적었다.
 - 정본 위치:
@@ -30,6 +30,7 @@
 | CI / PR | 자동 빌드·검사(GitHub Actions) / 병합 요청 |
 | Doorstop | 요구사항 항목과 상하위 링크를 저장소 안 텍스트 파일로 관리하는 오픈소스 도구(DEC-0014) |
 | 의심 링크 | 상위 요구사항이 바뀌어 하위 항목을 다시 검토해야 한다는 표시(Doorstop 기능) |
+| verify_stage: post-release | 배포해야만 시험할 수 있는 SW 요구사항 표시. release PR 대신 배포 뒤 검사에서 확인한다(CR-001) |
 
 ## 1. 소개
 
@@ -284,7 +285,7 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 #### SWR-018 요구사항 추적 검사
 
 - 유형: 기능
-- 요구사항: CI는 요구사항 추적 검사를 실행해야 한다. 모든 PR에서 다음 중 하나라도 있으면 실패해야 한다: 상위 링크가 없는 SWR(파생 표시 제외), SWR로 내려가지 않은 STK·제약·제한, 존재하지 않는 요구사항 ID를 가리키는 테스트 마커, 요구사항 마커가 없는 자동 테스트 함수. release 브랜치에서 main으로 가는 PR에서는 다음도 실패로 처리하고, 그 밖의 PR에서는 경고로 보고해야 한다: 검증 방법에 시험(T)이 있는데 자동 테스트 마커도 수동 시험 기록(docs/verification/manual-tests.md의 통과 행)도 없는 SWR, 검증 방법에 인스펙션(I)이 있는데 인스펙션 기록(docs/verification/inspections.md의 통과 행)이 없는 SWR.
+- 요구사항: CI는 요구사항 추적 검사를 실행해야 한다. 모든 PR에서 다음 중 하나라도 있으면 실패해야 한다: 상위 링크가 없는 SWR(파생 표시 제외), SWR로 내려가지 않은 STK·제약·제한, 존재하지 않는 요구사항 ID를 가리키는 테스트 마커, 요구사항 마커가 없는 자동 테스트 함수. release 브랜치에서 main으로 가는 PR에서는 다음도 실패로 처리하고, 그 밖의 PR에서는 경고로 보고해야 한다(단, 배포해야만 시험할 수 있어 항목 속성 verify_stage가 post-release인 SWR은 release PR에서 제외하고, 배포 뒤 추적 검사의 post-release 모드에서 같은 조건으로 실패 처리해야 한다): 검증 방법에 시험(T)이 있는데 자동 테스트 마커도 수동 시험 기록(docs/verification/manual-tests.md의 통과 행)도 없는 SWR, 검증 방법에 인스펙션(I)이 있는데 인스펙션 기록(docs/verification/inspections.md의 통과 행)이 없는 SWR.
 - 추적: STK-010
 - 우선순위: Must / 등급: C / 검증 방법: T / 상태: 기준선
 - 시스템 테스트 개요:
@@ -718,7 +719,7 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 | STK-006 | SWR-012 | 기능 | CMP-app, CMP-game, CMP-store | DD-app.controller, DD-game.rules, DD-store.codec | app/controller.ts, game/rules.ts, store/codec.ts, store/game-store.ts | UT-app-003, UT-game-009, UT-store-003 | IT-002 | ST-022 | AT-006 |
 | STK-006 | SWR-026 | 기능 | CMP-app, CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/game-store.ts | UT-app-005, UT-app-008, UT-store-005, UT-store-006 | IT-003 | ST-056 | AT-006 |
 | STK-006 | SWR-043 | 제한 | CMP-store | DD-store.gameStore | store/game-store.ts | UT-store-006 |  | ST-059 | AT-006 |
-| STK-007 | SWR-013 | 기능 | CMP-app |  | app/controller.ts, main.ts |  |  | ST-023 | AT-007 |
+| STK-007 | SWR-013 | 기능 | CMP-app |  | app/controller.ts, main.ts |  |  | ST-023, ST-050 | AT-007 |
 | STK-008 | SWR-032 | 품질 | CMP-ui |  | ui/view.ts |  |  | ST-039 | AT-008 |
 | STK-008 | SWR-040 | 제한 | CMP-ui |  | ui/view.ts |  |  | ST-001-024, ST-039, ST-044, ST-057 | AT-008 |
 | STK-009 | SWR-014 | 기능 | CMP-web |  |  |  | IT-004a | ST-024 | AT-009 |
@@ -773,3 +774,4 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
   - 승인 대상: 0.3 본문과 `reqs/` 항목(1.0 기준선으로 고정)
   - 함께 확인한 것: 2.4절 5~7번(PC 화면 방향 해석, 저장값 정리 실패의 보장 범위, 수동 시험 기록과 release PR에서만 실패 처리)
 - 이후 변경은 변경 요청(CR)과 Doorstop 의심 링크 영향 분석으로만 한다.
+- 2026-11-28, CR-001 승인(민수님 일괄 승인: "이후 단계는 내가 모두 승인한 걸로 하고 계획한 모든 단계 진행하고 이슈 확인해줘.") → 1.1
