@@ -1,44 +1,58 @@
 #!/usr/bin/env bash
 # CMP-deploy 서버 배포 스크립트(IF-005). CI 전용 SSH 키의 command= 로만 실행된다(ADR-0003).
-# 입력: 태그 하나(vX.Y.Z). SSH_ORIGINAL_COMMAND 또는 첫 번째 인자.
+# 입력: "vX.Y.Z sha256:<64자리 16진수>" (태그와 CI가 검사·게시한 이미지 digest). SSH_ORIGINAL_COMMAND 또는 인자.
+# 동작: digest로 이미지 받기 → 기존 컨테이너를 옆으로 옮기고 멈춤 → 새 컨테이너 실행 → 첫 화면·버전 확인
+#       확인에 실패하면 새 컨테이너를 지우고 이전 컨테이너로 되돌린다. 성공하면 이전 컨테이너를 지운다.
 # 출력: 단계마다 'STEP <이름> OK|FAIL <설명>' 한 줄.
-# 종료 코드: 0 성공, 2 입력 오류, 3 이미지 받기 실패, 4 실행 교체·확인 실패
+# 종료 코드: 0 성공, 2 입력 오류, 3 이미지 받기 실패, 4 실행 교체·확인 실패(되돌리기 시도함)
 # 추적: SWR-020, 021, 022, 033, 051, 052, 056 / ADR-0003
 set -uo pipefail
 
 IMAGE_REPO="${LOBO77_IMAGE_REPO:-ghcr.io/holybest/lobo77-calc}"
 CONTAINER="${LOBO77_CONTAINER:-lobo77-web}"
+PREVIOUS="${CONTAINER}-prev"
 HOST_PORT="${LOBO77_HOST_PORT:-80}"
 CHECK_TRIES="${LOBO77_CHECK_TRIES:-20}"
-tag="${SSH_ORIGINAL_COMMAND:-${1:-}}"
+input="${SSH_ORIGINAL_COMMAND:-${*:-}}"
+tag=""
+digest=""
 status=0
+had_previous=1
 
 step() { echo "STEP $1 $2 ${3:-}"; }
 
-if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  step input FAIL "태그 형식 오류(vX.Y.Z 필요)"
+if [[ "$input" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+)\ (sha256:[0-9a-f]{64})$ ]]; then
+  tag="${BASH_REMATCH[1]}"
+  digest="${BASH_REMATCH[2]}"
+else
+  step input FAIL "입력 형식 오류('vX.Y.Z sha256:<digest>' 필요)"
   status=2
 fi
 
 if [ "$status" -eq 0 ]; then
-  image="${IMAGE_REPO}:${tag}"
+  image="${IMAGE_REPO}@${digest}"
   if docker pull --quiet --platform linux/amd64 "$image" >/dev/null; then
-    step pull OK "$image"
+    step pull OK "$tag $digest"
   else
-    step pull FAIL "$image"
+    step pull FAIL "$tag $digest"
     status=3
   fi
 fi
 
 if [ "$status" -eq 0 ]; then
-  docker rm -f "$CONTAINER" >/dev/null 2>&1
+  docker rm -f "$PREVIOUS" >/dev/null 2>&1
+  if docker inspect "$CONTAINER" >/dev/null 2>&1; then
+    had_previous=0
+    docker rename "$CONTAINER" "$PREVIOUS" >/dev/null 2>&1
+    docker stop "$PREVIOUS" >/dev/null 2>&1
+  fi
   if docker run -d --name "$CONTAINER" --restart unless-stopped -p "${HOST_PORT}:8080" \
-      --read-only --tmpfs /tmp --tmpfs /var/cache/nginx --cap-drop ALL \
+      --label "lobo77.version=${tag}" --read-only --tmpfs /tmp --tmpfs /var/cache/nginx --cap-drop ALL \
       --security-opt no-new-privileges:true --memory 128m --cpus 0.5 --pids-limit 100 \
       "$image" >/dev/null; then
-    step replace OK "$CONTAINER"
+    step replace OK "$CONTAINER $tag"
   else
-    step replace FAIL "$CONTAINER"
+    step replace FAIL "$CONTAINER $tag"
     status=4
   fi
 fi
@@ -62,6 +76,18 @@ if [ "$status" -eq 0 ]; then
 fi
 if [ "$status" -eq 0 ]; then
   check check-version /version.json "\"version\":\"${tag}\"" || status=4
+fi
+
+if [ "$status" -eq 4 ] && [ "$had_previous" -eq 0 ]; then
+  docker rm -f "$CONTAINER" >/dev/null 2>&1
+  if docker rename "$PREVIOUS" "$CONTAINER" >/dev/null 2>&1 && docker start "$CONTAINER" >/dev/null 2>&1; then
+    step rollback OK "이전 컨테이너로 복구"
+  else
+    step rollback FAIL "이전 컨테이너 복구 실패"
+  fi
+elif [ "$status" -eq 0 ] && [ "$had_previous" -eq 0 ]; then
+  docker rm -f "$PREVIOUS" >/dev/null 2>&1
+  step cleanup OK "$PREVIOUS"
 fi
 
 exit "$status"

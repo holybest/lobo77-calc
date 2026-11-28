@@ -734,13 +734,13 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 | STK-011 | SWR-060 | 제약 | CMP-pipeline |  |  |  |  | ST-055 | AT-011 |
 | STK-012 | SWR-015 | 기능 | CMP-web |  |  |  | IT-004a | ST-025 | AT-012 |
 | STK-012 | SWR-020 | 기능 | CMP-deploy |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-012 |
-| STK-012 | SWR-021 | 기능 | CMP-deploy |  |  |  | IT-005a | ST-034, ST-035 | AT-012 |
-| STK-012 | SWR-022 | 기능 | CMP-deploy |  |  |  | IT-005c, IT-005d | ST-036 | AT-012 |
+| STK-012 | SWR-021 | 기능 | CMP-deploy |  |  |  | IT-005a, IT-005f | ST-034, ST-035 | AT-012 |
+| STK-012 | SWR-022 | 기능 | CMP-deploy |  |  |  | IT-005c, IT-005d, IT-005e | ST-036 | AT-012 |
 | STK-013 | SWR-016 | 기능 | CMP-pipeline |  |  |  |  | ST-026, ST-027 | AT-013 |
 | STK-013 | SWR-017 | 기능 |  |  |  |  |  | ST-028 | AT-013 |
 | STK-013 | SWR-019 | 기능 |  |  |  |  |  | ST-032, ST-061 | AT-013 |
 | STK-013 | SWR-020 | 기능 | CMP-deploy |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-013 |
-| STK-013 | SWR-021 | 기능 | CMP-deploy |  |  |  | IT-005a | ST-034, ST-035 | AT-013 |
+| STK-013 | SWR-021 | 기능 | CMP-deploy |  |  |  | IT-005a, IT-005f | ST-034, ST-035 | AT-013 |
 | C-01 | SWR-050 | 제약 |  |  |  |  |  | 인스펙션 | — |
 | C-02 | SWR-051 | 제약 | CMP-web |  |  |  |  | 인스펙션 | — |
 | C-03 | SWR-014 | 기능 | CMP-web |  |  |  | IT-004a | ST-024 | AT-009 |
