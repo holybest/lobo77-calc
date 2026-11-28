@@ -1,0 +1,36 @@
+{
+  "name": "lobo77-calc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "ci:format": "prettier --check .",
+    "ci:lint": "eslint . --max-warnings 0",
+    "ci:type": "tsc --noEmit",
+    "ci:build": "vite build",
+    "ci:dup": "jscpd src tests --min-tokens 50 --threshold 3 --reporters console",
+    "ci:test": "vitest run --coverage",
+    "ci:testdoc": "python3 tools/test_doc_check.py",
+    "ci:secrets": "gitleaks detect --no-banner --redact -v",
+    "ci:sast": "semgrep scan --error --metrics=off --config p/typescript --config p/dockerfile --config p/github-actions",
+    "ci:deps": "npm audit --audit-level=high && trivy fs --quiet --exit-code 1 --severity HIGH,CRITICAL --scanners vuln .",
+    "ci:trace": "doorstop --error-all && python3 tools/req_tables.py --check && python3 tools/trace_check.py",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "9.39.5",
+    "globals": "17.14.0",
+    "jsdom": "28.1.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

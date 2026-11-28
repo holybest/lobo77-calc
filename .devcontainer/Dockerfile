@@ -6,7 +6,7 @@
 # 버전은 모두 고정한다. 올릴 때는 CR이나 의존성 갱신 PR로 한다.
 
 # Node.js, Chromium·Firefox·WebKit(Safari 엔진)과 그 실행 라이브러리가 들어 있다.
-FROM mcr.microsoft.com/playwright:v1.49.1-noble
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
 
 ARG GITLEAKS_VERSION=8.21.2
 ARG TRIVY_VERSION=0.76.1
@@ -22,7 +22,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # 기본 도구: git(커밋 추적 ID 검사), Python(Doorstop, Semgrep 실행용), 압축 해제
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git python3 python3-venv ca-certificates curl tar \
+ && apt-get install -y --no-install-recommends git python3 python3-venv python3-yaml ca-certificates curl tar \
  && rm -rf /var/lib/apt/lists/*
 
 # uv: Python 도구 설치 관리자
