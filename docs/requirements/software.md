@@ -2,8 +2,8 @@
 
 > 소프트웨어 요구사항 명세서(영문 약어 SRS)는 [이해관계자 요구사항 명세서](stakeholder.md)의 "원하는 것"을 개발자가 만들고 시험자가 합격·불합격을 가릴 수 있는 문장으로 바꾼 문서다. V모델 v2 단계 산출물이며, v8 시스템 테스트의 합격 기준이 된다.
 
-- 버전: 1.1 / 상태: **기준선**(1.0: 2026-11-28 민수님 승인, 1.1: CR-001 일괄 승인)
-- 변경 이력: 0.1 최초 초안 → 0.2 1차 리뷰 지적 27건 반영 → 0.3 2차 리뷰 지적 17건 반영 → 1.0 승인(내용 변경 없음, 항목 상태를 기준선으로) → 1.1 [CR-001](../changes/CR-001-post-release-verification.md)(SWR-018 단서, 6개 항목 verify_stage)([리뷰 기록](reviews/2026-11-28-srs-review.md))
+- 버전: 1.2 / 상태: **기준선**(1.0: 2026-11-28 민수님 승인, 1.1: CR-001 일괄 승인, 1.2: CR-002)
+- 변경 이력: 0.1 최초 초안 → 0.2 1차 리뷰 지적 27건 반영 → 0.3 2차 리뷰 지적 17건 반영 → 1.0 승인(내용 변경 없음, 항목 상태를 기준선으로) → 1.1 [CR-001](../changes/CR-001-post-release-verification.md)(SWR-018 단서, 6개 항목 verify_stage) → 1.2 [CR-002](../changes/CR-002-review-corrections.md)(SWR-003 키보드 문장, SWR-015·051·057 verify_stage)([리뷰 기록](reviews/2026-11-28-srs-review.md))
 - 상위 문서: [이해관계자 요구사항 명세서](stakeholder.md) 1.0(기준선, 2026-11-28 승인)
 - 위험 등급: 문서 전체 B. 요구사항별 등급은 각 항목에 적었다.
 - 정본 위치:
@@ -125,7 +125,7 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 #### SWR-003 입력 수단 한정
 
 - 유형: 기능
-- 요구사항: 시스템은 카드 버튼 17개와 NEW 버튼 1개만 입력 수단으로 제공해야 한다. 시스템은 임의 숫자 입력, 사칙연산, 소수점, 퍼센트, 부호 변경, 기록 보기 기능을 제공하지 않아야 한다.
+- 요구사항: 시스템은 카드 버튼 17개와 NEW 버튼 1개만 입력 수단으로 제공해야 한다. 키보드로는 포커스된 버튼을 Enter·Space로 누르는 브라우저 기본 동작만 허용하고(버튼 한 번 누름과 같게 처리), 숫자 키 같은 그 밖의 키 입력을 누적값에 반영하지 않아야 한다. 시스템은 임의 숫자 입력, 사칙연산, 소수점, 퍼센트, 부호 변경, 기록 보기 기능을 제공하지 않아야 한다.
 - 추적: STK-001
 - 우선순위: Must / 등급: C / 검증 방법: I, T / 상태: 기준선
 - 시스템 테스트 개요:
@@ -702,7 +702,7 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 | STK-001 | SWR-001 | 기능 | CMP-game | DD-app.controller, DD-game.rules | game/rules.ts | UT-app-004, UT-game-002 | IT-001 | ST-001, ST-001-024, ST-002 | AT-001 |
 | STK-001 | SWR-002 | 기능 | CMP-game | DD-game.rules | game/rules.ts | UT-game-003 |  | ST-001-024, ST-003, ST-004 | AT-001 |
 | STK-001 | SWR-003 | 기능 | CMP-ui | DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-game-010, UT-ui-001, UT-ui-004 |  | ST-005, ST-005-006, ST-006 | AT-001 |
-| STK-001 | SWR-024 | 기능 | CMP-game, CMP-ui | DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-game-008, UT-ui-003, UT-ui-005 |  | ST-038-058, ST-054, ST-058 | AT-001 |
+| STK-001 | SWR-024 | 기능 | CMP-game, CMP-ui | DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-game-008, UT-ui-003, UT-ui-005 |  | ST-005-006, ST-038-058, ST-054, ST-058 | AT-001 |
 | STK-001 | SWR-030 | 품질 | CMP-ui |  |  |  |  | ST-037 | AT-001 |
 | STK-001 | SWR-031 | 품질 | CMP-game |  |  |  |  | ST-038, ST-038-058 | AT-001 |
 | STK-002 | SWR-002 | 기능 | CMP-game | DD-game.rules | game/rules.ts | UT-game-003 |  | ST-001-024, ST-003, ST-004 | AT-002 |
@@ -756,7 +756,7 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 | C-10 | SWR-056 | 제약 | CMP-deploy |  |  |  | IT-005b | 인스펙션 | — |
 | C-11 | SWR-057 | 제약 | CMP-deploy |  |  |  |  | 인스펙션 | — |
 | L-01 | SWR-030 | 품질 | CMP-ui |  |  |  |  | ST-037 | — |
-| L-02 | SWR-024 | 기능 | CMP-game, CMP-ui | DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-game-008, UT-ui-003, UT-ui-005 |  | ST-038-058, ST-054, ST-058 | — |
+| L-02 | SWR-024 | 기능 | CMP-game, CMP-ui | DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-game-008, UT-ui-003, UT-ui-005 |  | ST-005-006, ST-038-058, ST-054, ST-058 | — |
 | L-02 | SWR-031 | 품질 | CMP-game |  |  |  |  | ST-038, ST-038-058 | — |
 | (파생) | SWR-034 | 품질 | CMP-web |  |  |  | IT-004b | ST-042, ST-043 | — |
 <!-- /gen:trace -->
@@ -774,4 +774,5 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
   - 승인 대상: 0.3 본문과 `reqs/` 항목(1.0 기준선으로 고정)
   - 함께 확인한 것: 2.4절 5~7번(PC 화면 방향 해석, 저장값 정리 실패의 보장 범위, 수동 시험 기록과 release PR에서만 실패 처리)
 - 이후 변경은 변경 요청(CR)과 Doorstop 의심 링크 영향 분석으로만 한다.
+- 2026-11-28, CR-002 승인(민수님 "나머지 진행해") → 1.2
 - 2026-11-28, CR-001 승인(민수님 일괄 승인: "이후 단계는 내가 모두 승인한 걸로 하고 계획한 모든 단계 진행하고 이슈 확인해줘.") → 1.1
