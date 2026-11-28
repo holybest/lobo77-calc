@@ -1,0 +1,13 @@
+{
+  "name": "lobo77-calc",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".",
+    "options": ["--platform=linux/amd64"]
+  },
+  "runArgs": ["--cpus=2", "--memory=2g", "--memory-swap=4g"],
+  "remoteUser": "pwuser",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "postCreateCommand": "verify-env"
+}
