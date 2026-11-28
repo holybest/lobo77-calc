@@ -698,66 +698,66 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 <!-- gen:trace -->
 | 상위 요구사항 | SW 요구사항 | 유형 | 구성요소·인터페이스 (v3) | 상세 설계 (v4) | 코드 (v5) | 단위 테스트 (v6) | 통합 테스트 (v7) | 시스템 테스트 (v8) | 인수 기준 (v9) |
 |---|---|---|---|---|---|---|---|---|---|
-| STK-001 | SWR-001 | 기능 | | | | | | ST-001, ST-002 | AT-001 |
-| STK-001 | SWR-002 | 기능 | | | | | | ST-003, ST-004 | AT-001 |
-| STK-001 | SWR-003 | 기능 | | | | | | ST-005, ST-006 | AT-001 |
-| STK-001 | SWR-024 | 기능 | | | | | | ST-054, ST-058 | AT-001 |
-| STK-001 | SWR-030 | 품질 | | | | | | ST-037 | AT-001 |
-| STK-001 | SWR-031 | 품질 | | | | | | ST-038 | AT-001 |
-| STK-002 | SWR-002 | 기능 | | | | | | ST-003, ST-004 | AT-002 |
-| STK-002 | SWR-004 | 기능 | | | | | | ST-007, ST-008 | AT-002 |
-| STK-002 | SWR-005 | 기능 | | | | | | ST-009 | AT-002 |
-| STK-002 | SWR-042 | 제한 | | | | | | ST-046, ST-047 | AT-002 |
-| STK-003 | SWR-006 | 기능 | | | | | | ST-010, ST-011, ST-012, ST-013 | AT-003 |
-| STK-003 | SWR-030 | 품질 | | | | | | ST-037 | AT-003 |
-| STK-004 | SWR-007 | 기능 | | | | | | ST-014 | AT-004 |
-| STK-005 | SWR-008 | 기능 | | | | | | ST-015, ST-016 | AT-005, AT-006 |
-| STK-006 | SWR-009 | 기능 | | | | | | ST-017 | AT-006 |
-| STK-006 | SWR-010 | 기능 | | | | | | ST-018, ST-019, ST-020 | AT-006 |
-| STK-006 | SWR-011 | 기능 | | | | | | ST-021 | AT-006 |
-| STK-006 | SWR-012 | 기능 | | | | | | ST-022 | AT-006 |
-| STK-006 | SWR-026 | 기능 | | | | | | ST-056 | AT-006 |
-| STK-006 | SWR-043 | 제한 | | | | | | ST-059 | AT-006 |
-| STK-007 | SWR-013 | 기능 | | | | | | ST-023 | AT-007 |
-| STK-008 | SWR-032 | 품질 | | | | | | ST-039 | AT-008 |
-| STK-008 | SWR-040 | 제한 | | | | | | ST-039, ST-057, ST-044 | AT-008 |
-| STK-009 | SWR-014 | 기능 | | | | | | ST-024 | AT-009 |
-| STK-009 | SWR-033 | 품질 | | | | | | ST-040, ST-041 | AT-009 |
-| STK-010 | SWR-018 | 기능 | | | | | | ST-030, ST-060, ST-031 | AT-010 |
-| STK-010 | SWR-023 | 기능 | | | | | | ST-053 | AT-010 |
-| STK-010 | SWR-059 | 제약 | | | | | | 인스펙션 | AT-010 |
-| STK-011 | SWR-016 | 기능 | | | | | | ST-026, ST-027 | AT-011 |
-| STK-011 | SWR-017 | 기능 | | | | | | ST-028 | AT-011 |
-| STK-011 | SWR-025 | 기능 | | | | | | ST-029 | AT-011 |
-| STK-011 | SWR-058 | 제약 | | | | | | 인스펙션 | AT-011 |
-| STK-011 | SWR-060 | 제약 | | | | | | ST-055 | AT-011 |
-| STK-012 | SWR-015 | 기능 | | | | | | ST-025 | AT-012 |
-| STK-012 | SWR-020 | 기능 | | | | | | ST-033, ST-051, ST-052 | AT-012 |
-| STK-012 | SWR-021 | 기능 | | | | | | ST-034, ST-035 | AT-012 |
-| STK-012 | SWR-022 | 기능 | | | | | | ST-036 | AT-012 |
-| STK-013 | SWR-016 | 기능 | | | | | | ST-026, ST-027 | AT-013 |
-| STK-013 | SWR-017 | 기능 | | | | | | ST-028 | AT-013 |
-| STK-013 | SWR-019 | 기능 | | | | | | ST-032, ST-061 | AT-013 |
-| STK-013 | SWR-020 | 기능 | | | | | | ST-033, ST-051, ST-052 | AT-013 |
-| STK-013 | SWR-021 | 기능 | | | | | | ST-034, ST-035 | AT-013 |
-| C-01 | SWR-050 | 제약 | | | | | | 인스펙션 | — |
-| C-02 | SWR-051 | 제약 | | | | | | 인스펙션 | — |
-| C-03 | SWR-014 | 기능 | | | | | | ST-024 | AT-009 |
-| C-03 | SWR-052 | 제약 | | | | | | ST-048 | AT-009 |
-| C-04 | SWR-053 | 제약 | | | | | | 인스펙션 | — |
-| C-05 | SWR-054 | 제약 | | | | | | ST-049 | — |
-| C-06 | SWR-040 | 제한 | | | | | | ST-039, ST-057, ST-044 | AT-008 |
-| C-07 | SWR-020 | 기능 | | | | | | ST-033, ST-051, ST-052 | AT-012 |
-| C-08 | SWR-009 | 기능 | | | | | | ST-017 | — |
-| C-08 | SWR-041 | 제한 | | | | | | ST-045 | — |
-| C-08 | SWR-055 | 제약 | | | | | | ST-050 | — |
-| C-09 | SWR-006 | 기능 | | | | | | ST-010, ST-011, ST-012, ST-013 | AT-003 |
-| C-10 | SWR-056 | 제약 | | | | | | 인스펙션 | — |
-| C-11 | SWR-057 | 제약 | | | | | | 인스펙션 | — |
-| L-01 | SWR-030 | 품질 | | | | | | ST-037 | — |
-| L-02 | SWR-024 | 기능 | | | | | | ST-054, ST-058 | — |
-| L-02 | SWR-031 | 품질 | | | | | | ST-038 | — |
-| (파생) | SWR-034 | 품질 | | | | | | ST-042, ST-043 | — |
+| STK-001 | SWR-001 | 기능 | CMP-game | DD-app.controller, DD-game.rules | game/rules.ts | UT-app-004, UT-game-002 | IT-001 | ST-001, ST-001-024, ST-002 | AT-001 |
+| STK-001 | SWR-002 | 기능 | CMP-game | DD-game.rules | game/rules.ts | UT-game-003 |  | ST-001-024, ST-003, ST-004 | AT-001 |
+| STK-001 | SWR-003 | 기능 | CMP-ui | DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-game-010, UT-ui-001, UT-ui-004 |  | ST-005, ST-005-006, ST-006 | AT-001 |
+| STK-001 | SWR-024 | 기능 | CMP-game, CMP-ui | DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-game-008, UT-ui-003, UT-ui-005 |  | ST-038-058, ST-054, ST-058 | AT-001 |
+| STK-001 | SWR-030 | 품질 | CMP-ui |  |  |  |  | ST-037 | AT-001 |
+| STK-001 | SWR-031 | 품질 | CMP-game |  |  |  |  | ST-038, ST-038-058 | AT-001 |
+| STK-002 | SWR-002 | 기능 | CMP-game | DD-game.rules | game/rules.ts | UT-game-003 |  | ST-001-024, ST-003, ST-004 | AT-002 |
+| STK-002 | SWR-004 | 기능 | CMP-ui | DD-ui.view | ui/view.ts | UT-ui-002 | IT-001 | ST-001-024, ST-007, ST-008 | AT-002 |
+| STK-002 | SWR-005 | 기능 | CMP-app | DD-app.controller, DD-game.rules, DD-store.gameStore | app/controller.ts, game/rules.ts, main.ts | UT-app-001, UT-game-001, UT-store-001 |  | ST-001-024, ST-009 | AT-002 |
+| STK-002 | SWR-042 | 제한 | CMP-ui |  | ui/view.ts |  |  | ST-046, ST-047 | AT-002 |
+| STK-003 | SWR-006 | 기능 | CMP-game | DD-app.controller, DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-app-004, UT-game-004, UT-game-005, UT-game-006, UT-ui-002 | IT-001 | ST-001-024, ST-010, ST-011, ST-012, ST-013 | AT-003 |
+| STK-003 | SWR-030 | 품질 | CMP-ui |  |  |  |  | ST-037 | AT-003 |
+| STK-004 | SWR-007 | 기능 | CMP-game | DD-app.controller, DD-game.rules | app/controller.ts, game/rules.ts | UT-app-006, UT-game-007 | IT-001 | ST-001-024, ST-014 | AT-004 |
+| STK-005 | SWR-008 | 기능 | CMP-game | DD-app.controller | app/controller.ts, game/rules.ts | UT-app-007, UT-app-008 | IT-001 | ST-001-024, ST-015, ST-016 | AT-005, AT-006 |
+| STK-006 | SWR-009 | 기능 | CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/codec.ts, store/game-store.ts | UT-app-004, UT-store-002 | IT-002 | ST-017, ST-018-020 | AT-006 |
+| STK-006 | SWR-010 | 기능 | CMP-app, CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/codec.ts, store/game-store.ts | UT-app-002, UT-store-002 | IT-002 | ST-018, ST-018-020, ST-019, ST-020 | AT-006 |
+| STK-006 | SWR-011 | 기능 | CMP-app, CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/game-store.ts | UT-app-001, UT-app-005, UT-store-004, UT-store-005 | IT-003 | ST-021 | AT-006 |
+| STK-006 | SWR-012 | 기능 | CMP-app, CMP-game, CMP-store | DD-app.controller, DD-game.rules, DD-store.codec | app/controller.ts, game/rules.ts, store/codec.ts, store/game-store.ts | UT-app-003, UT-game-009, UT-store-003 | IT-002 | ST-022 | AT-006 |
+| STK-006 | SWR-026 | 기능 | CMP-app, CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/game-store.ts | UT-app-005, UT-app-008, UT-store-005, UT-store-006 | IT-003 | ST-056 | AT-006 |
+| STK-006 | SWR-043 | 제한 | CMP-store | DD-store.gameStore | store/game-store.ts | UT-store-006 |  | ST-059 | AT-006 |
+| STK-007 | SWR-013 | 기능 | CMP-app |  | app/controller.ts, main.ts |  |  | ST-023 | AT-007 |
+| STK-008 | SWR-032 | 품질 | CMP-ui |  | ui/view.ts |  |  | ST-039 | AT-008 |
+| STK-008 | SWR-040 | 제한 | CMP-ui |  | ui/view.ts |  |  | ST-001-024, ST-039, ST-044, ST-057 | AT-008 |
+| STK-009 | SWR-014 | 기능 | CMP-web |  |  |  | IT-004a | ST-024 | AT-009 |
+| STK-009 | SWR-033 | 품질 | CMP-deploy, CMP-web |  |  |  | IT-005a | ST-040, ST-041 | AT-009 |
+| STK-010 | SWR-018 | 기능 |  |  |  |  |  | ST-030, ST-031, ST-060 | AT-010 |
+| STK-010 | SWR-023 | 기능 | CMP-pipeline |  |  |  |  | ST-053 | AT-010 |
+| STK-010 | SWR-059 | 제약 | CMP-pipeline |  |  |  |  | 인스펙션 | AT-010 |
+| STK-011 | SWR-016 | 기능 | CMP-pipeline |  |  |  |  | ST-026, ST-027 | AT-011 |
+| STK-011 | SWR-017 | 기능 |  |  |  |  |  | ST-028 | AT-011 |
+| STK-011 | SWR-025 | 기능 | CMP-pipeline |  |  |  |  | ST-029 | AT-011 |
+| STK-011 | SWR-058 | 제약 | CMP-pipeline |  |  |  |  | 인스펙션 | AT-011 |
+| STK-011 | SWR-060 | 제약 | CMP-pipeline |  |  |  |  | ST-055 | AT-011 |
+| STK-012 | SWR-015 | 기능 | CMP-web |  |  |  | IT-004a | ST-025 | AT-012 |
+| STK-012 | SWR-020 | 기능 | CMP-deploy |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-012 |
+| STK-012 | SWR-021 | 기능 | CMP-deploy |  |  |  | IT-005a | ST-034, ST-035 | AT-012 |
+| STK-012 | SWR-022 | 기능 | CMP-deploy |  |  |  | IT-005c, IT-005d | ST-036 | AT-012 |
+| STK-013 | SWR-016 | 기능 | CMP-pipeline |  |  |  |  | ST-026, ST-027 | AT-013 |
+| STK-013 | SWR-017 | 기능 |  |  |  |  |  | ST-028 | AT-013 |
+| STK-013 | SWR-019 | 기능 |  |  |  |  |  | ST-032, ST-061 | AT-013 |
+| STK-013 | SWR-020 | 기능 | CMP-deploy |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-013 |
+| STK-013 | SWR-021 | 기능 | CMP-deploy |  |  |  | IT-005a | ST-034, ST-035 | AT-013 |
+| C-01 | SWR-050 | 제약 |  |  |  |  |  | 인스펙션 | — |
+| C-02 | SWR-051 | 제약 | CMP-web |  |  |  |  | 인스펙션 | — |
+| C-03 | SWR-014 | 기능 | CMP-web |  |  |  | IT-004a | ST-024 | AT-009 |
+| C-03 | SWR-052 | 제약 |  |  |  |  |  | ST-048 | AT-009 |
+| C-04 | SWR-053 | 제약 | CMP-pipeline |  |  |  |  | 인스펙션 | — |
+| C-05 | SWR-054 | 제약 | CMP-pipeline |  |  |  |  | ST-049 | — |
+| C-06 | SWR-040 | 제한 | CMP-ui |  | ui/view.ts |  |  | ST-001-024, ST-039, ST-044, ST-057 | AT-008 |
+| C-07 | SWR-020 | 기능 | CMP-deploy |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-012 |
+| C-08 | SWR-009 | 기능 | CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/codec.ts, store/game-store.ts | UT-app-004, UT-store-002 | IT-002 | ST-017, ST-018-020 | — |
+| C-08 | SWR-041 | 제한 | CMP-web |  |  |  |  | ST-045 | — |
+| C-08 | SWR-055 | 제약 | CMP-store |  | store/game-store.ts |  |  | ST-050 | — |
+| C-09 | SWR-006 | 기능 | CMP-game | DD-app.controller, DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-app-004, UT-game-004, UT-game-005, UT-game-006, UT-ui-002 | IT-001 | ST-001-024, ST-010, ST-011, ST-012, ST-013 | AT-003 |
+| C-10 | SWR-056 | 제약 | CMP-deploy |  |  |  | IT-005b | 인스펙션 | — |
+| C-11 | SWR-057 | 제약 | CMP-deploy |  |  |  |  | 인스펙션 | — |
+| L-01 | SWR-030 | 품질 | CMP-ui |  |  |  |  | ST-037 | — |
+| L-02 | SWR-024 | 기능 | CMP-game, CMP-ui | DD-game.rules, DD-ui.view | game/rules.ts, ui/view.ts | UT-game-008, UT-ui-003, UT-ui-005 |  | ST-038-058, ST-054, ST-058 | — |
+| L-02 | SWR-031 | 품질 | CMP-game |  |  |  |  | ST-038, ST-038-058 | — |
+| (파생) | SWR-034 | 품질 | CMP-web |  |  |  | IT-004b | ST-042, ST-043 | — |
 <!-- /gen:trace -->
 
 ## 7. 미결 사항

@@ -84,15 +84,71 @@ def verification(swr: list[dict]) -> str:
     return "\n".join(out)
 
 
+def allocation() -> dict[str, list[str]]:
+    """아키텍처 기술서 4장 표에서 SWR → 컴포넌트 할당을 읽는다."""
+    table: dict[str, list[str]] = {}
+    path = ROOT / "docs/architecture/architecture.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 3 and cells[0].startswith("CMP-"):
+            for num in re.findall(r"\b(\d{3})\b", cells[2]):
+                table.setdefault(f"SWR-{num}", []).append(cells[0])
+    return table
+
+
+def code_refs() -> dict[str, list[str]]:
+    """src/ 파일 머리 '추적:' 주석의 SWR 번호 → 파일."""
+    refs: dict[str, list[str]] = {}
+    for path in sorted((ROOT / "src").rglob("*.ts")):
+        head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:6])
+        for line in [l for l in head.splitlines() if "추적:" in l]:
+            for num in re.findall(r"\b(\d{3})\b", line):
+                refs.setdefault(f"SWR-{num}", []).append(path.relative_to(ROOT / "src").as_posix())
+    return refs
+
+
+def test_refs() -> dict[str, dict[str, set[str]]]:
+    """테스트 주석의 @test ID와 @see → SWR별 {UT, IT, ST, DD}."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from testlib import all_tests  # noqa: E402
+
+    refs: dict[str, dict[str, set[str]]] = {}
+    for test in all_tests():
+        tid = re.search(r"@test\s+(\S+)", test["doc"])
+        see = re.search(r"@see(.*)", test["doc"])
+        if not (tid and see):
+            continue
+        kind = tid.group(1).split("-")[0]
+        for uid in re.findall(r"SWR-\d{3}", see.group(1)):
+            slot = refs.setdefault(uid, {"UT": set(), "IT": set(), "ST": set(), "DD": set()})
+            if kind in slot:
+                slot[kind].add(tid.group(1))
+            slot["DD"].update(re.findall(r"DD-[\w.]+", see.group(1)))
+    return refs
+
+
+def joined(values) -> str:
+    return ", ".join(sorted(set(values))) if values else ""
+
+
 def traceability(upper: list[dict], swr: list[dict]) -> str:
     head = ["| 상위 요구사항 | SW 요구사항 | 유형 | 구성요소·인터페이스 (v3) | 상세 설계 (v4) | 코드 (v5) | 단위 테스트 (v6) | 통합 테스트 (v7) | 시스템 테스트 (v8) | 인수 기준 (v9) |",
             "|---|---|---|---|---|---|---|---|---|---|"]
+    alloc, code, tests = allocation(), code_refs(), test_refs()
+
+    def row(up: str, s: dict, at: str) -> str:
+        t = tests.get(s["uid"], {})
+        st = joined(set(s["st"]) | t.get("ST", set())) or "인스펙션"
+        return (f"| {up} | {s['uid']} | {s['type']} | {joined(alloc.get(s['uid']))} | {joined(t.get('DD'))} | "
+                f"{joined(code.get(s['uid']))} | {joined(t.get('UT'))} | {joined(t.get('IT'))} | {st} | {at} |")
+
     rows = []
     for u in upper:
         for s in [s for s in swr if u["uid"] in s["parents"]]:
-            rows.append(f"| {u['uid']} | {s['uid']} | {s['type']} | | | | | | {', '.join(s['st']) or '인스펙션'} | {', '.join(u.get('at') or []) or '—'} |")
+            rows.append(row(u["uid"], s, ", ".join(u.get("at") or []) or "—"))
     for s in [s for s in swr if not s["parents"]]:
-        rows.append(f"| (파생) | {s['uid']} | {s['type']} | | | | | | {', '.join(s['st']) or '인스펙션'} | — |")
+        rows.append(row("(파생)", s, "—"))
     return "\n".join(head + rows)
 
 
