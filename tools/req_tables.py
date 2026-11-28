@@ -84,6 +84,15 @@ def verification(swr: list[dict]) -> str:
     return "\n".join(out)
 
 
+def expand_numbers(text: str) -> list[str]:
+    """'001, 016~023, 030' 같은 SWR 번호 표기를 세 자리 번호 목록으로 펼친다(범위는 ~ 또는 -)."""
+    numbers: list[str] = []
+    for start, end in re.findall(r"\b(\d{3})(?:\s*[~\-]\s*(\d{3}))?\b", text):
+        last = int(end) if end else int(start)
+        numbers += [f"{n:03d}" for n in range(int(start), last + 1)]
+    return numbers
+
+
 def allocation() -> dict[str, list[str]]:
     """아키텍처 기술서 4장 표에서 SWR → 컴포넌트 할당을 읽는다."""
     table: dict[str, list[str]] = {}
@@ -92,7 +101,7 @@ def allocation() -> dict[str, list[str]]:
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) >= 3 and cells[0].startswith("CMP-"):
-            for num in re.findall(r"\b(\d{3})\b", cells[2]):
+            for num in expand_numbers(cells[2]):
                 table.setdefault(f"SWR-{num}", []).append(cells[0])
     return table
 
@@ -152,24 +161,68 @@ def traceability(upper: list[dict], swr: list[dict]) -> str:
     return "\n".join(head + rows)
 
 
+REPORT = ROOT / "docs/verification/system-test-report.md"
+
+
+def record_rows(path: str) -> dict[str, list[str]]:
+    """수동 시험·인스펙션 기록에서 SWR → ['ST-xxx 판정'] (판정은 결과 칸의 ':' 앞)."""
+    rows: dict[str, list[str]] = {}
+    file = ROOT / path
+    for line in file.read_text(encoding="utf-8").splitlines() if file.exists() else []:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not re.match(r"(ST|SWR)-", cells[0]):
+            continue
+        verdict = re.split(r"[:：]", cells[-1], maxsplit=1)[0].strip()
+        ids = re.findall(r"SWR-\d{3}", cells[1] if cells[0].startswith("ST") else cells[0])
+        label = cells[0] if cells[0].startswith("ST") else "인스펙션"
+        for uid in ids:
+            rows.setdefault(uid, []).append(f"{label} {verdict}")
+    return rows
+
+
+def evidence(swr: list[dict]) -> str:
+    """SWR별 검증 증거와 판정(시스템 시험 보고서용)."""
+    tests = test_refs()
+    manual = record_rows("docs/verification/manual-tests.md")
+    insp = record_rows("docs/verification/inspections.md")
+    out = ["| SW 요구사항 | 검증 방법 | 자동 시스템 시험 | 단위·통합 | 수동 시험 | 인스펙션 | 판정 |",
+           "|---|---|---|---|---|---|---|"]
+    for s in swr:
+        t = tests.get(s["uid"], {})
+        methods = str(s["verification"])
+        man, ins = manual.get(s["uid"], []), insp.get(s["uid"], [])
+        has_t = bool(t.get("ST")) or any(m.endswith(" 통과") for m in man)
+        has_i = any(i.endswith(" 통과") for i in ins)
+        ok = ("T" not in methods or has_t) and ("I" not in methods or has_i)
+        verdict = "충족" if ok else "증거 부족"
+        out.append(f"| {s['uid']} | {methods} | {joined(t.get('ST'))} | {joined(t.get('UT', set()) | t.get('IT', set()))} | "
+                   f"{', '.join(man)} | {', '.join(ins)} | {verdict} |")
+    return "\n".join(out)
+
+
 def main() -> int:
     upper = load("stk") + load("con") + load("lim")
     swr = load("swr")
     parts = {f"req-{t}": req_section(swr, t) for t in TYPES}
     parts["verification"] = verification(swr)
     parts["trace"] = traceability(upper, swr)
-    src = SRS.read_text(encoding="utf-8")
-    new = src
-    for name, body in parts.items():
-        new = re.sub(rf"(<!-- gen:{name} -->\n).*?(<!-- /gen:{name} -->)",
-                     lambda m: m.group(1) + body + "\n" + m.group(2), new, flags=re.S)
-    if "--check" in sys.argv:
+    stale = []
+    targets = [(SRS, parts), (REPORT, {"evidence": evidence(swr)})]
+    for path, sections in targets:
+        if not path.exists():
+            continue
+        src = path.read_text(encoding="utf-8")
+        new = src
+        for name, body in sections.items():
+            new = re.sub(rf"(<!-- gen:{name} -->\n).*?(<!-- /gen:{name} -->)",
+                         lambda m, body=body: m.group(1) + body + "\n" + m.group(2), new, flags=re.S)
         if new != src:
-            print("software.md의 생성 구간이 reqs/와 다르다. python3 tools/req_tables.py를 실행하라.")
-            return 1
-        return 0
-    SRS.write_text(new, encoding="utf-8")
-    return 0
+            stale.append(path.relative_to(ROOT).as_posix())
+            if "--check" not in sys.argv:
+                path.write_text(new, encoding="utf-8")
+    if "--check" in sys.argv and stale:
+        print(f"생성 구간이 reqs/·테스트·기록과 다르다: {', '.join(stale)}. python3 tools/req_tables.py를 실행하라.")
+    return 1 if "--check" in sys.argv and stale else 0
 
 
 if __name__ == "__main__":

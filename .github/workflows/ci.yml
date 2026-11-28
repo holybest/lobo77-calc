@@ -40,6 +40,8 @@ jobs:
         run: scripts/dev.sh npm run -s ci:dup
       - name: 테스트·커버리지
         run: scripts/dev.sh npm run -s ci:test
+      - name: 검사 도구 단위 테스트
+        run: scripts/dev.sh npm run -s ci:tools
       - name: 테스트 주석
         run: scripts/dev.sh npm run -s ci:testdoc
       - name: 커밋 추적 ID

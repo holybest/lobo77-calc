@@ -30,6 +30,18 @@
 | Semgrep `p/default`가 찾은 결함: location 안 `add_header` 때문에 `/version.json`에 보안 헤더가 빠짐 | server 수준 헤더 + `expires`로 수정, IT-004a에 헤더 확인 추가 |
 | 시험 기대값 오류(IT-003: 42+2=44는 종료값) | 시험 수정 |
 
+## 인터페이스 커버리지 매트릭스 (보완, 2026-11-28, 리뷰 R-09)
+
+| IF | 연산·오류 | 시험 | 결과 |
+|---|---|---|---|
+| IF-101 | newGame, applyCard(진행·종료), isConsistent(참·거짓), CARDS | IT-001, UT-game | 실행 |
+| IF-102 | load: found·empty·invalid·unavailable / save: ok·실패 / clear: ok·실패 | IT-002, IT-003 | 실행 |
+| IF-103 | render, onCard, onNew | IT-001 | 실행 |
+| IF-104 | startApp(정상, 무효 저장값 삭제) | IT-001, IT-002 | 실행 |
+| IF-002 | GET·HEAD /, GET /version.json, 404(GET·POST), 405(POST·PUT·DELETE), 보안 헤더 | IT-004a·b, ST-042·043(운영) | 실행. HEAD /version.json, /assets/*는 IT-004a의 GET /와 같은 설정 경로라 따로 시험하지 않음 |
+| IF-005 | 0(정상·정리), 2(입력 6종), 3(받기 실패), 4(교체 실패, 확인 실패, 되돌리기) | IT-005a~f(가짜), 실제 Docker 시험, 운영 배포 v0.1.1·v0.1.2 | 실행. check-root 실패 경로는 check-version 실패와 같은 함수라 따로 시험하지 않음 |
+| IF-004 | 필수 검사 실행·실패 차단(관리자 포함)·진행 중 차단, 태그 검증, 승인 대기·1회 승인 | PR #2~#13, ST-028b(PR #9), release 실행 2회 | 실행. 승인 거부 경로는 v0.1.0 실행 취소로 대신함(서버 무변경) |
+
 ## 승인 기록
 
 - 2026-11-28, 민수님 일괄 승인: "이후 단계는 내가 모두 승인한 걸로 하고 계획한 모든 단계 진행하고 이슈 확인해줘."
@@ -40,3 +52,4 @@
 |---|---|---|
 | IT-005a~f | digest 입력, 잘못된 입력 6종, 받기 실패, 교체·확인 실패, 되돌리기, 성공 뒤 정리(가짜 docker·curl) | 6 통과 |
 | IF-005 실제 Docker | 로컬 레지스트리(registry:2.8.3)에 v9.0.1·v9.0.2 이미지를 올리고 digest로 실행: ① v9.0.1 정상 배포(4단계 OK) ② v9.0.2 이미지를 v9.0.3이라 주장 → check-version FAIL, rollback OK, 서비스가 v9.0.1로 남음 ③ v9.0.2 정상 배포, cleanup OK | 통과 |
+- 2026-11-28, 민수님: "이건 전체 개발 체계를 확인하기 위한 절차니까, 자동 승인으로 마지막까지 진행해줘." — 앞선 일괄 승인을 사후 확정하고 이후 게이트도 자동 승인으로 한다(리뷰 R-01·R-02의 위험을 수용).

@@ -30,12 +30,12 @@ const press = async (page: Page, values: (number | 'NEW')[]): Promise<boolean> =
  * @test ST-001-024 게임 기능 묶음
  * @brief 목적: 각 기준 환경에서 카드 더하기·빼기, 음수, 종료값·77 경계, 종료 중 입력 무시, NEW가 요구사항대로인지 확인한다(ST-057 환경별 기능 묶음)
  * @par 입력
- *   시작 0에서 5 → 6 → 2 → NEW → -10 → NEW → 70을 만들기 위한 22,22,22,4 → 6 → 7
+ *   시작 0에서 5 → 6 → 2 → NEW → -10 → NEW → 22 → NEW → 10을 7번(70) → 6 → 7
  * @par 절차
  *   1. 저장소를 비운 상태로 연다
  *   2. 순서대로 누르며 누적값과 종료 표시를 확인한다
  * @par 예상 출력
- *   0, 5, 11 종료, 11 유지, 0, -10, 0, 70, 76 진행, 83 종료
+ *   0, 5, 11 종료, 11 유지, -10, 22 종료, 70, 76 진행, 83 종료
  * @see SWR-001, SWR-002, SWR-004, SWR-005, SWR-006, SWR-007, SWR-008, SWR-040
  */
 test('ST-001-024 게임 기능 묶음', async ({ page }) => {
@@ -153,7 +153,7 @@ test('ST-021 저장소가 막혀도 계산은 정상', async ({ page }) => {
  * @test ST-022 무효 저장값
  * @brief 목적: 깨진 값이나 규칙과 맞지 않는 값이 저장돼 있으면 0으로 시작하는지 확인한다
  * @par 입력
- *   저장값 "x", {"v":1,"total":11,"status":"playing"}
+ *   저장값 {"v":1,"total":11,"status":"playing"}(규칙과 맞지 않는 값. 형식이 깨진 값은 IT-002·UT-store-003에서 시험)
  * @par 절차
  *   1. 저장값을 넣고 연다
  * @par 예상 출력
@@ -283,30 +283,34 @@ test('ST-038-058 연타가 정확하다', async ({ page }) => {
 });
 
 /**
- * @test ST-037 응답 시간
- * @brief 목적: 카드 클릭부터 화면 갱신까지 100ms 이하인지 잰다(실기기 측정은 수동 시험으로 보완)
+ * @test ST-037 응답 시간(앱 처리)
+ * @brief 목적: 카드 클릭부터 앱이 누적값·종료 표시를 바꾸기까지의 처리 시간이 100ms 이하인지 잰다. 화면 그리기까지의 체감 시간은 실기기 측정(수동 ST-037)으로 확인한다(INC-001)
  * @par 입력
  *   카드 2를 50회 클릭(시작 -200)
  * @par 절차
- *   1. 페이지 안에서 click() 직후부터 다음 화면 그리기(requestAnimationFrame)까지 시간을 잰다
+ *   1. 페이지 안에서 click() 직전부터 누적값 글자가 바뀐 직후까지 시간을 잰다(click은 동기 실행)
  * @par 예상 출력
- *   최댓값 ≤ 100ms
+ *   매번 누적값이 2씩 늘고, 최댓값 ≤ 100ms
  * @see SWR-030
  */
-test('ST-037 입력 응답 100ms 이하', async ({ page }) => {
+test('ST-037 입력 처리 100ms 이하', async ({ page }) => {
   await open(page, '{"v":1,"total":-200,"status":"playing"}');
-  const worst = await page.evaluate(async () => {
+  const result = await page.evaluate(() => {
     const button = document.querySelector('button[data-card="2"]') as HTMLButtonElement;
+    const shown = document.querySelector('[data-testid="total"]') as HTMLElement;
     let max = 0;
+    let updated = 0;
     for (let i = 0; i < 50; i += 1) {
+      const before = Number(shown.textContent);
       const start = performance.now();
       button.click();
-      await new Promise((resolve) => requestAnimationFrame(() => resolve(true)));
       max = Math.max(max, performance.now() - start);
+      updated += Number(shown.textContent) === before + 2 ? 1 : 0;
     }
-    return max;
+    return { max, updated };
   });
-  expect(worst).toBeLessThanOrEqual(100);
+  expect(result.updated).toBe(50);
+  expect(result.max).toBeLessThanOrEqual(100);
 });
 
 /**
@@ -358,4 +362,73 @@ test('ST-050 게임 중 서버 요청이 없다', async ({ page }) => {
   await press(page, [5, 6, 'NEW', 22]);
   await expect(over(page)).toBeVisible();
   expect(requests).toEqual([]);
+});
+
+/**
+ * @test ST-056 쓰기 실패 때 이전 저장값 정리
+ * @brief 목적: 저장된 게임이 있는데 쓰기만 실패하면 이전 값을 지워, 다시 열 때 새 게임으로 시작하는지 확인한다
+ * @par 입력
+ *   저장값 42 진행, setItem만 예외를 던지는 브라우저, 카드 3
+ * @par 절차
+ *   1. 저장값 42로 연다(42 표시)
+ *   2. setItem만 예외를 던지게 바꾸고 카드 3을 누른다
+ *   3. 같은 조건으로 새로고침한다
+ * @par 예상 출력
+ *   카드 뒤 45, 새로고침 뒤 0(이전 값 삭제), 페이지 오류 0건
+ * @see SWR-026, SWR-011
+ */
+test('ST-056 쓰기가 실패하면 이전 저장값을 지운다', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await open(page, '{"v":1,"total":42,"status":"playing"}');
+  await expect(total(page)).toHaveText('42');
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await press(page, [3]);
+  await expect(total(page)).toHaveText('45');
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await page.reload();
+  await expect(total(page)).toHaveText('0');
+  expect(errors).toEqual([]);
+});
+
+/**
+ * @test ST-059 쓰기·지우기 모두 실패(보장 범위 밖)
+ * @brief 목적: 쓰기와 지우기가 모두 막히고 읽기만 되면 다시 열 때 이전 값으로 시작하는지(SWR-043 제한) 확인한다
+ * @par 입력
+ *   저장값 42 진행, setItem·removeItem이 예외를 던지는 브라우저, 카드 3
+ * @par 절차
+ *   1. 저장값 42로 연다
+ *   2. setItem·removeItem을 막고 카드 3을 누른다
+ *   3. 같은 조건으로 새로고침한다
+ * @par 예상 출력
+ *   카드 뒤 45, 새로고침 뒤 42(이전 값), 페이지 오류 0건
+ * @see SWR-043
+ */
+test('ST-059 쓰기·지우기가 모두 막히면 이전 값으로 시작한다', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await open(page, '{"v":1,"total":42,"status":"playing"}');
+  const block = (): boolean => {
+    const deny = (): never => {
+      throw new DOMException('denied', 'SecurityError');
+    };
+    Storage.prototype.setItem = deny;
+    Storage.prototype.removeItem = deny;
+    return true;
+  };
+  await page.evaluate(block);
+  await press(page, [3]);
+  await expect(total(page)).toHaveText('45');
+  await page.addInitScript(block);
+  await page.reload();
+  await expect(total(page)).toHaveText('42');
+  expect(errors).toEqual([]);
 });

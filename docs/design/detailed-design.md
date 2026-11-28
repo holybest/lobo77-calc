@@ -95,6 +95,8 @@ interface StoreResult { readonly ok: boolean }
 | UT-app-005 | 저장 실패 → clear 시도 | 오류 추측 | clear 1회 호출, render는 정상 | SWR-026 |
 | UT-app-006 | 종료 중 카드 → 저장 안 함 | 상태 전이 | save 0회, render(같은 상태) | SWR-007 |
 | UT-app-007 | NEW → 0 저장·그리기 | — | save({0,playing}) | SWR-008 |
+| UT-app-008 | NEW 저장 실패 → clear 시도 | 오류 추측 | clear 1회, render({0, playing}) | SWR-026 |
+| UT-ui-005 | 핸들러 등록 전 클릭 | 오류 추측 | 예외 없음(기본 핸들러는 아무것도 하지 않고 false) | SWR-024 |
 
 - 커버리지 목표: `src/**`(main.ts 제외)의 문장·분기·함수·줄 100%(품질 기준).
 - 테스트 이름에 UT ID를 넣고, 주석은 공통 규약 9절 형식(JSDoc 블록: `@test`, `@brief`, `@par 입력`, `@par 절차`, `@par 예상 출력`, `@see`)을 따른다.
@@ -118,8 +120,25 @@ interface StoreResult { readonly ok: boolean }
 | T4 | ui: UT-ui → 구현, 스타일 | SWR-003, 004, 024, 032, 040, 042 |
 | T5 | app: UT-app → 구현, main 조립 | SWR-005, 010~013, 026 |
 | T6 | 통합 테스트 IT-001~005, 배포 스크립트 | IF-101~103, IF-002, IF-005 |
-| T7 | 시스템 테스트(Playwright, 8개 화면 크기, 3개 엔진) | SWR-040 등 |
+| T7 | 시스템 테스트(Playwright, 8개 화면 크기, Chromium·WebKit) | SWR-001~013, 024, 026, 030~032, 040~043, 055 |
 
 ## 승인 기록
 
 - 2026-11-28, 민수님 일괄 승인: "이후 단계는 내가 모두 승인한 걸로 하고 계획한 모든 단계 진행하고 이슈 확인해줘."
+- 2026-11-28, 민수님: "이건 전체 개발 체계를 확인하기 위한 절차니까, 자동 승인으로 마지막까지 진행해줘." — 이번 PoC는 체계 검증 절차이므로 앞선 일괄 승인을 사후 확정하고, 이후 게이트도 자동 승인으로 한다. 리뷰 R-01·R-02의 "사람의 개별 확인 없음"은 이 결정으로 수용한 위험이다.
+
+## 7. 컴포넌트 밖 실행 단위 상세 (리뷰 R-11 보완, 2026-11-28)
+
+| DD | 파일 | 책임 | 공개 계약 | 시험 |
+|---|---|---|---|---|
+| DD-web.nginx | `docker/nginx.conf`, `docker/nginx-main.conf`, `docker/Dockerfile` | 정적 파일과 버전 제공, 비루트·읽기 전용 실행 | IF-002 | IT-004a·b, ST-042·043 |
+| DD-deploy.script | `scripts/server/lobo77-deploy` | 입력 검사 → digest로 받기 → 이전 보관·교체 → 확인 → 되돌리기·정리 | IF-005(종료 코드 0/2/3/4, STEP 줄) | IT-005a~f, ST-036, ST-034·034b |
+| DD-pipeline.ci | `.github/workflows/ci.yml` | PR 필수 검사 실행 | IF-004 | ST-026~028b |
+| DD-pipeline.release | `.github/workflows/release.yml` | 태그 검증 → 재검사·게시 → 승인 → 배포·인터넷 확인 | IF-004, IF-005 호출 | ST-033·034·034b |
+| DD-tools.trace | `tools/trace_check.py`, `tools/testlib.py` | 추적·기록·산출물 게이트 판정 | 종료 코드 0/1, 모드(기본/release/post-release) | UT-tools-002·003, ST-030·053·060·061 |
+| DD-tools.tables | `tools/req_tables.py` | Doorstop 항목에서 명세서 표 생성 | `--check` 종료 코드 | UT-tools-001 |
+| DD-tools.commit | `tools/commit_check.py` | 커밋·브랜치 추적 ID 검사 | 종료 코드 0/1 | UT-tools-004, ST-055 |
+| DD-tools.testdoc | `tools/test_doc_check.py` | 테스트 주석 6항목 검사 | 종료 코드 0/1 | 결함 주입(ST-027) |
+
+- 반환 규칙(v5): Bash 배포 스크립트와 Python 도구는 TypeScript 반환 규칙 검사(ESLint) 대상이 아니다. 대신 종료 코드로 결과를 돌려준다.
+- 남은 것(수용): 배포 스크립트의 시험용 환경 변수(LOBO77_*)를 운영 스크립트에 둔다(리뷰 R-29). 명령 고정 키로는 환경 변수를 바꿀 수 없어 운영에 영향이 없다.

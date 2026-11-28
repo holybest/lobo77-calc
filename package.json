@@ -17,7 +17,8 @@
     "ci:sast": "semgrep scan --error --metrics=off --config p/default --config p/typescript --config p/dockerfile --config p/github-actions",
     "ci:deps": "npm audit --audit-level=high && trivy fs --quiet --exit-code 1 --severity HIGH,CRITICAL --scanners vuln .",
     "ci:trace": "doorstop --error-all && python3 tools/req_tables.py --check && python3 tools/trace_check.py",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "ci:tools": "python3 -m unittest discover -s tools/tests -p \"test_*.py\""
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
