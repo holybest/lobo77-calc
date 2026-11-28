@@ -13,10 +13,16 @@ COPY . .
 ARG APP_VERSION=v0.0.0
 RUN npm run build && printf '{"version":"%s"}\n' "${APP_VERSION}" > dist/version.json
 
-# 2단계: 정적 파일 제공. 루트가 아닌 사용자로 8080에서 실행한다.
-FROM nginxinc/nginx-unprivileged:1.27.3-alpine AS runtime
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# 2단계: 정적 파일 제공. 공식 Alpine 이미지의 nginx 패키지를 비루트(nginx 사용자)로 8080에서 실행한다.
+# (nginx 공식 이미지는 보안 수정 반영이 늦어 Trivy 기준을 넘지 못해 바꿨다. 2026-11-28)
+FROM alpine:3.24.2 AS runtime
+RUN apk upgrade --no-cache && apk add --no-cache nginx \
+ && rm -f /etc/nginx/http.d/default.conf
+COPY docker/nginx-main.conf /etc/nginx/nginx.conf
+COPY docker/nginx.conf /etc/nginx/http.d/lobo77.conf
 COPY --from=build /src/dist/ /usr/share/nginx/html/
+USER nginx
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/version.json || exit 1
+CMD ["nginx", "-e", "/dev/stderr", "-g", "daemon off;"]

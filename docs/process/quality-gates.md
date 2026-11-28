@@ -18,7 +18,7 @@
 | 테스트 주석(공통 규약 9절) | `tools/test_doc_check.py` | 테스트 함수 앞 주석에 `@test`, `@brief`, `@par 입력`, `@par 절차`, `@par 예상 출력`, `@see` 중 하나라도 없음 |
 | 커밋 추적 ID | `tools/commit_check.py` | PR 범위의 커밋(병합 커밋 제외) 메시지나 feature 브랜치 이름에 SWR·CR·INC ID 없음 |
 | 비밀값 | gitleaks `detect` | 탐지 1건 이상 |
-| 정적 보안 분석 | Semgrep(`p/typescript`, `p/dockerfile`, `p/github-actions` 규칙 묶음) | 탐지 1건 이상 |
+| 정적 보안 분석 | Semgrep(`p/default`, `p/typescript`, `p/dockerfile`, `p/github-actions` 규칙 묶음) | 탐지 1건 이상 |
 | 의존성 취약점 | `npm audit --audit-level=high`, Trivy fs | High 이상 1건 이상 |
 | 이미지 취약점 | Trivy image(실행 이미지) | High 이상 중 수정 버전이 있는 것 1건 이상(`--ignore-unfixed`) |
 | 요구사항 추적 | `doorstop --error-all`, `tools/trace_check.py`, `tools/req_tables.py --check` | SWR-018, 019 조건. release PR에서는 SWR-023 조건 추가 |

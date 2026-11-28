@@ -72,7 +72,7 @@
 | 실행 단위 | 위치 | 기술 | 자원 |
 |---|---|---|---|
 | 계산기 앱(정적 JS) | 플레이어 브라우저 | TypeScript → Vite 빌드 결과(ADR-0001) | 브라우저 |
-| CMP-web | Lightsail 서버의 Docker 컨테이너 | nginx 비루트, 8080 → 호스트 80(ADR-0002) | 메모리 128MB, CPU 0.5, 읽기 전용, 재시작 unless-stopped |
+| CMP-web | Lightsail 서버의 Docker 컨테이너 | Alpine 3.24 + nginx(nginx 사용자), 8080 → 호스트 80(ADR-0002) | 메모리 128MB, CPU 0.5, 읽기 전용, 재시작 unless-stopped |
 | CMP-deploy | Lightsail 서버 호스트 | 배포 스크립트 `/usr/local/bin/lobo77-deploy`(ADR-0003) | — |
 | CMP-pipeline | GitHub Actions 러너 | 워크플로 + 개발 컨테이너 이미지(ADR-0004, 0006) | 러너 |
 

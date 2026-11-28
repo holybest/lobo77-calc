@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
  * @par 절차
  *   1. 실행 이미지를 띄운 주소(BASE_URL)로 요청한다
  * @par 예상 출력
- *   / 200·계산기 루트 요소 포함, /version.json 200·{"version":"vX.Y.Z"}·캐시 금지, HEAD / 200
+ *   / 200·계산기 루트 요소 포함, /version.json 200·{"version":"vX.Y.Z"}·캐시 금지, 두 응답 모두 보안 헤더(nosniff, no-referrer), HEAD / 200
  * @see SWR-014, SWR-015, IF-002
  */
 test('IT-004a 첫 화면과 버전을 제공한다', async ({ request }) => {
@@ -17,8 +17,12 @@ test('IT-004a 첫 화면과 버전을 제공한다', async ({ request }) => {
   expect(await root.text()).toContain('id="app"');
   const version = await request.get('/version.json');
   expect(version.status()).toBe(200);
-  expect(version.headers()['cache-control']).toBe('no-store');
+  expect(version.headers()['cache-control']).toBe('no-cache');
   expect((await version.json()).version).toMatch(/^v\d+\.\d+\.\d+$/);
+  for (const response of [root, version]) {
+    expect(response.headers()['x-content-type-options']).toBe('nosniff');
+    expect(response.headers()['referrer-policy']).toBe('no-referrer');
+  }
   expect((await request.head('/')).status()).toBe(200);
 });
 

@@ -26,3 +26,14 @@ A를 택한다.
 
 - 설정은 `docker/nginx.conf`에 둔다.
 - 404·405 동작은 IT-004로 확인한다.
+
+## 변경 기록 (2026-11-28, 결정 유지·이미지 출처 변경)
+
+- 처음에는 nginx 공식 비루트 이미지(`nginxinc/nginx-unprivileged:1.27.3-alpine`)를 썼다.
+- 그런데 Trivy 이미지 검사(품질 기준)에서 수정 버전이 있는 CRITICAL 취약점이 나왔다.
+  - 1.27.3에서는 OpenSSL, libxml2가 걸렸다.
+  - 최신 1.30.6에서는 nginx 1.30.6-r1 자체가 걸렸다. 수정판 1.30.7은 Alpine 저장소에만 있다.
+- 그래서 공식 `alpine:3.24.2`에 Alpine 저장소의 nginx를 설치하고 `nginx` 사용자로 실행하도록 바꿨다.
+  - 결정(웹 서버 nginx, 비루트, 8080)은 그대로다.
+  - 이미지 크기는 72MB에서 27MB로 줄었다.
+  - Trivy HIGH·CRITICAL(수정 가능)은 0건이다.
