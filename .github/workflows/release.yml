@@ -1,5 +1,7 @@
 # 릴리스와 배포(SWR-020, 021, 022). main의 커밋에 단 vX.Y.Z 태그로만 시작한다.
 # deploy 작업은 production 환경 승인(민수님) 뒤에만 실행되고, 그때만 배포 비밀값을 읽는다.
+# 승인은 deploy 작업 한 번뿐이다(인터넷 확인도 같은 작업 안에서 한다).
+# 서버에는 태그 이름이 아니라 이 실행에서 검사·게시한 이미지 digest를 넘긴다.
 # 추적: SWR-016, 020, 021, 022, 051, 054, 056 / ADR-0003
 name: release
 on:
@@ -28,6 +30,8 @@ jobs:
   build:
     needs: verify-tag
     runs-on: ubuntu-24.04
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -64,47 +68,52 @@ jobs:
         run: |
           docker save "$IMAGE:$TAG" -o image.tar
           scripts/dev.sh trivy image --quiet --input image.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed
+      - name: 통합(HTTP)·시스템 테스트(게시할 이미지 그대로)
+        env:
+          TAG: ${{ github.ref_name }}
+          BASE_URL: http://lobo77-it:8080
+          LOBO77_DOCKER_ARGS: --network lobo77-test
+        run: |
+          docker network create lobo77-test
+          docker run -d --name lobo77-it --network lobo77-test --read-only --tmpfs /tmp --tmpfs /var/cache/nginx \
+            --cap-drop ALL --security-opt no-new-privileges:true --memory 128m --cpus 0.5 --pids-limit 100 "$IMAGE:$TAG"
+          scripts/dev.sh npx playwright test --reporter=line
       - uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: 이미지 게시
+        id: publish
         env:
           TAG: ${{ github.ref_name }}
         run: |
           docker push "$IMAGE:$TAG"
-          docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$TAG"
+          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$TAG" | cut -d@ -f2)"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "digest 형식 오류: $digest"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "게시: $IMAGE:$TAG@$digest"
 
   deploy:
     needs: build
     runs-on: ubuntu-24.04
     environment: production
     steps:
-      - name: 배포(명령 고정 SSH 키, IF-005)
+      - name: 배포(명령 고정 SSH 키, IF-005)와 인터넷 확인(SWR-014, 015)
         env:
           TAG: ${{ github.ref_name }}
+          DIGEST: ${{ needs.build.outputs.digest }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "배포: $TAG $DIGEST"
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            "lobo77deploy@$DEPLOY_HOST" "$TAG"
-          rm -f ~/.ssh/deploy_key
-
-  public-check:
-    needs: deploy
-    runs-on: ubuntu-24.04
-    environment: production
-    steps:
-      - name: 인터넷에서 첫 화면·버전 확인(SWR-014, 015)
-        env:
-          TAG: ${{ github.ref_name }}
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-        run: |
+            "lobo77deploy@$DEPLOY_HOST" "$TAG $DIGEST"
           curl -fsS --max-time 10 "http://$DEPLOY_HOST/" | grep -q 'id="app"'
           curl -fsS --max-time 10 "http://$DEPLOY_HOST/version.json" | grep -q "\"version\":\"$TAG\""
           echo "OK 인터넷에서 $TAG 확인"
