@@ -201,9 +201,9 @@ TypeScript 모듈 `src/game/rules.ts`의 공개 함수다. 순수 함수로, 부
 ### IF-005 Deploy (제공: CMP-deploy, 사용: CMP-pipeline)
 
 - 전송: SSH 22. 사용자는 `lobo77deploy`이고, 키의 authorized_keys 옵션은 `command="/usr/local/bin/lobo77-deploy",restrict`다.
-- 입력: SSH 명령 문자열에 태그 하나(`vX.Y.Z`)를 넣는다. 형식이 다르면 종료 코드 2로 끝내고 아무것도 바꾸지 않는다.
-- 출력: 표준 출력에 단계별 한 줄씩 낸다(`STEP pull|replace|check-root|check-version OK|FAIL ...`). 종료 코드는 0 성공, 2 입력 오류, 3 이미지 받기 실패, 4 확인 실패다.
-- 확인 실패 때는 작업을 실패로 끝낸다(SWR-022). 되돌리기는 요구사항에 없어 하지 않는다.
+- 입력: SSH 명령 문자열 `vX.Y.Z sha256:<64자리>`(태그와 CI가 게시한 이미지 digest). 형식이 다르면 종료 코드 2로 끝내고 아무것도 바꾸지 않는다. 이미지는 digest로 받는다.
+- 출력: 표준 출력에 단계별 한 줄씩 낸다(`STEP pull|replace|check-root|check-version|rollback|cleanup OK|FAIL ...`). 종료 코드는 0 성공, 2 입력 오류, 3 이미지 받기 실패, 4 교체·확인 실패다.
+- 확인 실패 때는 이전 컨테이너로 되돌린 뒤 작업을 실패로 끝낸다(SWR-022, v0.1.1).
 
 ### IF-004 GitHub ↔ CI (제공: CMP-pipeline)
 
@@ -245,6 +245,7 @@ ESLint `no-restricted-imports`로 강제한다(`eslint.config.js`).
 | B2 배포 SSH | 위장(키 탈취) | 키는 GitHub production 환경 비밀값에만 둔다. 승인이 있어야 그 작업이 실행된다 |
 | B2 | 권한 상승(셸 획득) | `command=` + `restrict`로 셸, 포트 전달, 파일 전송을 막는다. 스크립트는 입력을 정규식으로 검사한다 |
 | B2 | 부인 | 배포 스크립트 출력과 Actions 로그, 승인자 기록이 남는다 |
+| B2 | 변조(태그 바꿔치기) | 서버는 태그가 아니라 CI가 검사·게시한 digest로 이미지를 받는다(v0.1.1) |
 | B3 공개 PR | 변조(외부 PR이 비밀값을 탈취) | 비밀값은 production 환경에만 있고 PR 워크플로는 쓰지 않는다. 외부 포크 PR은 비밀값을 받지 못한다(GitHub 기본) |
 | B3 | 공급망(취약 의존성) | 버전 고정, Trivy와 npm audit 검사, 다운로드 체크섬 검증 |
 
