@@ -15,6 +15,7 @@
 | 중복 | jscpd(`--min-tokens 50`) | 중복률 3% 초과 |
 | 테스트 | Vitest(단위·통합), Playwright(시스템) | 실패 1건 이상 |
 | 커버리지 | Vitest v8 커버리지(`src/**`, 조립 파일 `src/main.ts` 제외) | 문장·분기·함수·줄 중 하나라도 100% 미만 |
+| 검사 도구 단위 테스트 | Python unittest(`tools/tests`) | 실패 1건 이상 |
 | 테스트 주석(공통 규약 9절) | `tools/test_doc_check.py` | 테스트 함수 앞 주석에 `@test`, `@brief`, `@par 입력`, `@par 절차`, `@par 예상 출력`, `@see` 중 하나라도 없음 |
 | 커밋 추적 ID | `tools/commit_check.py` | PR 범위의 커밋(병합 커밋 제외) 메시지나 feature 브랜치 이름에 SWR·CR·INC ID 없음 |
 | 비밀값 | gitleaks `detect` | 탐지 1건 이상 |

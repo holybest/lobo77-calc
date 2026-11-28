@@ -715,7 +715,7 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 | STK-005 | SWR-008 | 기능 | CMP-game | DD-app.controller | app/controller.ts, game/rules.ts | UT-app-007, UT-app-008 | IT-001 | ST-001-024, ST-015, ST-016 | AT-005, AT-006 |
 | STK-006 | SWR-009 | 기능 | CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/codec.ts, store/game-store.ts | UT-app-004, UT-store-002 | IT-002 | ST-017, ST-018-020 | AT-006 |
 | STK-006 | SWR-010 | 기능 | CMP-app, CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/codec.ts, store/game-store.ts | UT-app-002, UT-store-002 | IT-002 | ST-018, ST-018-020, ST-019, ST-020 | AT-006 |
-| STK-006 | SWR-011 | 기능 | CMP-app, CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/game-store.ts | UT-app-001, UT-app-005, UT-store-004, UT-store-005 | IT-003 | ST-021 | AT-006 |
+| STK-006 | SWR-011 | 기능 | CMP-app, CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/game-store.ts | UT-app-001, UT-app-005, UT-store-004, UT-store-005 | IT-003 | ST-021, ST-056 | AT-006 |
 | STK-006 | SWR-012 | 기능 | CMP-app, CMP-game, CMP-store | DD-app.controller, DD-game.rules, DD-store.codec | app/controller.ts, game/rules.ts, store/codec.ts, store/game-store.ts | UT-app-003, UT-game-009, UT-store-003 | IT-002 | ST-022 | AT-006 |
 | STK-006 | SWR-026 | 기능 | CMP-app, CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/game-store.ts | UT-app-005, UT-app-008, UT-store-005, UT-store-006 | IT-003 | ST-056 | AT-006 |
 | STK-006 | SWR-043 | 제한 | CMP-store | DD-store.gameStore | store/game-store.ts | UT-store-006 |  | ST-059 | AT-006 |
@@ -724,31 +724,31 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 | STK-008 | SWR-040 | 제한 | CMP-ui |  | ui/view.ts |  |  | ST-001-024, ST-039, ST-044, ST-057 | AT-008 |
 | STK-009 | SWR-014 | 기능 | CMP-web |  |  |  | IT-004a | ST-024 | AT-009 |
 | STK-009 | SWR-033 | 품질 | CMP-deploy, CMP-web |  |  |  | IT-005a | ST-040, ST-041 | AT-009 |
-| STK-010 | SWR-018 | 기능 |  |  |  |  |  | ST-030, ST-031, ST-060 | AT-010 |
+| STK-010 | SWR-018 | 기능 | CMP-pipeline |  |  |  |  | ST-030, ST-031, ST-060 | AT-010 |
 | STK-010 | SWR-023 | 기능 | CMP-pipeline |  |  |  |  | ST-053 | AT-010 |
 | STK-010 | SWR-059 | 제약 | CMP-pipeline |  |  |  |  | 인스펙션 | AT-010 |
 | STK-011 | SWR-016 | 기능 | CMP-pipeline |  |  |  |  | ST-026, ST-027 | AT-011 |
-| STK-011 | SWR-017 | 기능 |  |  |  |  |  | ST-028 | AT-011 |
+| STK-011 | SWR-017 | 기능 | CMP-pipeline |  |  |  |  | ST-028 | AT-011 |
 | STK-011 | SWR-025 | 기능 | CMP-pipeline |  |  |  |  | ST-029 | AT-011 |
 | STK-011 | SWR-058 | 제약 | CMP-pipeline |  |  |  |  | 인스펙션 | AT-011 |
 | STK-011 | SWR-060 | 제약 | CMP-pipeline |  |  |  |  | ST-055 | AT-011 |
 | STK-012 | SWR-015 | 기능 | CMP-web |  |  |  | IT-004a | ST-025 | AT-012 |
-| STK-012 | SWR-020 | 기능 | CMP-deploy |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-012 |
-| STK-012 | SWR-021 | 기능 | CMP-deploy |  |  |  | IT-005a, IT-005f | ST-034, ST-035 | AT-012 |
-| STK-012 | SWR-022 | 기능 | CMP-deploy |  |  |  | IT-005c, IT-005d, IT-005e | ST-036 | AT-012 |
+| STK-012 | SWR-020 | 기능 | CMP-deploy, CMP-pipeline |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-012 |
+| STK-012 | SWR-021 | 기능 | CMP-deploy, CMP-pipeline |  |  |  | IT-005a, IT-005f | ST-034, ST-035 | AT-012 |
+| STK-012 | SWR-022 | 기능 | CMP-deploy, CMP-pipeline |  |  |  | IT-005c, IT-005d, IT-005e | ST-036 | AT-012 |
 | STK-013 | SWR-016 | 기능 | CMP-pipeline |  |  |  |  | ST-026, ST-027 | AT-013 |
-| STK-013 | SWR-017 | 기능 |  |  |  |  |  | ST-028 | AT-013 |
-| STK-013 | SWR-019 | 기능 |  |  |  |  |  | ST-032, ST-061 | AT-013 |
-| STK-013 | SWR-020 | 기능 | CMP-deploy |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-013 |
-| STK-013 | SWR-021 | 기능 | CMP-deploy |  |  |  | IT-005a, IT-005f | ST-034, ST-035 | AT-013 |
-| C-01 | SWR-050 | 제약 |  |  |  |  |  | 인스펙션 | — |
+| STK-013 | SWR-017 | 기능 | CMP-pipeline |  |  |  |  | ST-028 | AT-013 |
+| STK-013 | SWR-019 | 기능 | CMP-pipeline |  |  |  |  | ST-032, ST-061 | AT-013 |
+| STK-013 | SWR-020 | 기능 | CMP-deploy, CMP-pipeline |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-013 |
+| STK-013 | SWR-021 | 기능 | CMP-deploy, CMP-pipeline |  |  |  | IT-005a, IT-005f | ST-034, ST-035 | AT-013 |
+| C-01 | SWR-050 | 제약 | CMP-web |  |  |  |  | 인스펙션 | — |
 | C-02 | SWR-051 | 제약 | CMP-web |  |  |  |  | 인스펙션 | — |
 | C-03 | SWR-014 | 기능 | CMP-web |  |  |  | IT-004a | ST-024 | AT-009 |
-| C-03 | SWR-052 | 제약 |  |  |  |  |  | ST-048 | AT-009 |
+| C-03 | SWR-052 | 제약 | CMP-deploy |  |  |  |  | ST-048 | AT-009 |
 | C-04 | SWR-053 | 제약 | CMP-pipeline |  |  |  |  | 인스펙션 | — |
 | C-05 | SWR-054 | 제약 | CMP-pipeline |  |  |  |  | ST-049 | — |
 | C-06 | SWR-040 | 제한 | CMP-ui |  | ui/view.ts |  |  | ST-001-024, ST-039, ST-044, ST-057 | AT-008 |
-| C-07 | SWR-020 | 기능 | CMP-deploy |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-012 |
+| C-07 | SWR-020 | 기능 | CMP-deploy, CMP-pipeline |  |  |  | IT-005b | ST-033, ST-051, ST-052 | AT-012 |
 | C-08 | SWR-009 | 기능 | CMP-store | DD-app.controller, DD-store.gameStore | app/controller.ts, store/codec.ts, store/game-store.ts | UT-app-004, UT-store-002 | IT-002 | ST-017, ST-018-020 | — |
 | C-08 | SWR-041 | 제한 | CMP-web |  |  |  |  | ST-045 | — |
 | C-08 | SWR-055 | 제약 | CMP-store |  | store/game-store.ts |  |  | ST-050 | — |
@@ -765,8 +765,8 @@ v2를 시작하면서 숫자로 정해야 할 기준 두 가지를 민수님께 
 
 | ID | 질문 | 영향받는 요구사항 | 해소 시점 |
 |---|---|---|---|
-| TBD-04 | 지원 브라우저, 특히 iPhone/iPad Safari가 HTTP 페이지에서 브라우저 저장을 허용하는지(상위 문서 A-07). ST-021의 차단 재현 방법도 함께 확인한다 | SWR-009, 010, 011 | v3 기술 검증 |
-| TBD-06 | `docs/process/quality-gates.md`의 검사별 임계값(커버리지, 취약점 등급 등). DEC-0013은 P3에서 정한다고 했다. 이 PoC에서는 v3에서 초안을 만들고 민수님 승인을 받는다 | SWR-016 | v3 |
+| TBD-04 | 지원 브라우저, 특히 iPhone/iPad Safari가 HTTP 페이지에서 브라우저 저장을 허용하는지(상위 문서 A-07). ST-021의 차단 재현 방법도 함께 확인한다 | SWR-009, 010, 011 | **부분 해소**: WebKit·Chromium·Firefox 스파이크 통과(ADR-0005), iPhone Safari 화면 동작 확인(민수님). 실기기 새로고침 유지 확인은 남음 |
+| TBD-06 | `docs/process/quality-gates.md`의 검사별 임계값(커버리지, 취약점 등급 등) | SWR-016 | **해소(2026-11-28)**: ADR-0006, 품질 기준(일괄·자동 승인) |
 
 ## 8. 승인 기록
 

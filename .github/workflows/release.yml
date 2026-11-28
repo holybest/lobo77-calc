@@ -49,7 +49,7 @@ jobs:
       - name: 필수 검사 재실행(태그 커밋)
         run: |
           scripts/dev.sh npm ci
-          for check in format lint type build dup test testdoc secrets sast deps trace; do
+          for check in format lint type build dup test tools testdoc secrets sast deps trace; do
             echo "::group::$check"; scripts/dev.sh npm run -s "ci:$check"; echo "::endgroup::"
           done
       - name: 실행 이미지 빌드

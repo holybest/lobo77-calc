@@ -64,6 +64,17 @@ def passed_rows(path: str, column: int) -> set[str]:
     return rows
 
 
+def system_tested(tests: list[dict]) -> set[str]:
+    """@test ID가 ST-로 시작하는 자동 테스트가 가리키는 SWR(시스템 시험 증거, CR-002 뒤 리뷰 R-06)."""
+    found: set[str] = set()
+    for test in tests:
+        tid = re.search(r"@test\s+(ST-\S+)", test["doc"])
+        see = re.search(r"@see(.*)", test["doc"])
+        if tid and see:
+            found.update(SWR_ID.findall(see.group(1)))
+    return found
+
+
 def doorstop_changed() -> set[str]:
     """Doorstop이 보고한 '검토되지 않은 변경'과 '의심 링크'가 있는 항목 ID."""
     out = subprocess.run(["doorstop"], cwd=ROOT, capture_output=True, text=True)
@@ -130,6 +141,7 @@ def main() -> int:
     manual = passed_rows("docs/verification/manual-tests.md", 1)
     inspected = passed_rows("docs/verification/inspections.md", 0)
     auto = {uid for uid, refs in tested.items() if any(not r.startswith("수동") for r in refs)}
+    system = system_tested(tests)
     for uid, item in swr.items():
         stage_post = item.get("verify_stage") == "post-release"
         if (release and stage_post) or (post_release and not stage_post):
@@ -137,6 +149,8 @@ def main() -> int:
         methods = str(item.get("verification", ""))
         if "T" in methods and uid not in auto and uid not in manual:
             gated.append(f"{uid}: 시험(T) 기록 없음(자동 테스트·수동 시험 통과 기록 모두 없음)")
+        elif gate and "T" in methods and uid not in system and uid not in manual:
+            gated.append(f"{uid}: 시스템 시험(ST) 증거 없음(단위·통합 테스트만 있음)")
         if "I" in methods and uid not in inspected:
             gated.append(f"{uid}: 인스펙션 통과 기록 없음")
     if release:
