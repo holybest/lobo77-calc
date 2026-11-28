@@ -80,7 +80,8 @@ def artifact_problems() -> list[str]:
     for rel in paths:
         file = ROOT / rel
         text = file.read_text(encoding="utf-8") if file.exists() else ""
-        section = text.split("## 승인 기록", 1)[1] if "## 승인 기록" in text else ""
+        heading = re.search(r"^##\s+(?:\d+\.\s*)?승인 기록\s*$", text, re.M)
+        section = text[heading.end():] if heading else ""
         if not file.exists():
             problems.append(f"산출물 없음: {rel}")
         elif not re.search(r"\d{4}-\d{2}-\d{2}.*[\"“].+[\"”]", section):
