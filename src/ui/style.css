@@ -1,0 +1,94 @@
+/* 스크롤 없는 배치(SWR-032, 040, 042). 기준 최소 화면 360×640(세로), 640×360(폰 가로는 스크롤 허용).
+   추적: DD-ui.style */
+:root {
+  --bg: #111827;
+  --panel: #182033;
+  --card: #26324d;
+  --minus: #e5484d;
+  --new: #f59e0b;
+  --text: #ffffff;
+  --muted: #b7c2d8;
+  --over: #7f1d1d;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+.lobo77 {
+  display: grid;
+  grid-template-rows: 30fr 70fr;
+  height: 100dvh;
+  width: 100dvw;
+  padding: 1.5dvmin;
+  gap: 1.5dvmin;
+  min-height: 0;
+}
+.display {
+  background: var(--panel);
+  border-radius: 2dvmin;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 0;
+}
+.lobo77[data-status='over'] .display {
+  background: var(--over);
+}
+.label {
+  color: var(--muted);
+  font-size: clamp(12px, 2.5dvmin, 22px);
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+.total {
+  font-size: clamp(40px, 16dvmin, 180px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.over {
+  font-size: clamp(14px, 4dvmin, 40px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 1.5dvmin;
+  min-height: 0;
+}
+.pad button {
+  border: 0;
+  border-radius: 2dvmin;
+  background: var(--card);
+  color: var(--text);
+  font-size: clamp(16px, 5.5dvmin, 48px);
+  font-weight: 700;
+  min-height: 0;
+  touch-action: manipulation;
+}
+.pad button.minus {
+  background: var(--minus);
+}
+.pad button.new {
+  background: var(--new);
+  color: #111827;
+  grid-column: 5;
+  grid-row: 4;
+  font-weight: 900;
+}
+@media (orientation: landscape) {
+  .lobo77 {
+    grid-template-rows: 1fr;
+    grid-template-columns: 35fr 65fr;
+  }
+}

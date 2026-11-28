@@ -1,0 +1,14 @@
+settings:
+  digits: '3'
+  itemformat: markdown
+  parent: STK
+  prefix: SWR
+  sep: '-'
+attributes:
+  reviewed:
+    - type
+    - quality
+    - priority
+    - grade
+    - verification
+    - verify_stage

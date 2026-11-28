@@ -1,0 +1,6 @@
+settings:
+  digits: '2'
+  itemformat: markdown
+  parent: STK
+  prefix: L
+  sep: '-'
