@@ -14,7 +14,8 @@
 | ST-024 | SWR-014 | 인터넷(이 PC → 서버 공인 IP), v0.1.1 | 2026-11-28 | Claude | 통과: `GET /` 200, `/version.json` = {"version":"v0.1.1"}. 릴리스 deploy 작업의 인터넷 확인도 통과 |
 | ST-033 | SWR-020 | GitHub release 실행 46147142910 | 2026-11-28 | Claude | 통과: 빌드 뒤 deploy 작업이 production 승인 대기(waiting). 승인 전 서버 컨테이너 0개(v0.1.0 실행은 승인 없이 취소, 서버 무변경). 승인 1회(holybest, production) 뒤 배포 |
 | ST-034 | SWR-021 | 같음 | 2026-11-28 | Claude | 통과: 로그에 digest(sha256:4d59c7319014…)와 STEP pull·replace·check-root·check-version OK. 서버 컨테이너 이미지가 같은 digest. 게시 전 HTTP·시스템 테스트 재실행 통과 |
-| ST-040 | SWR-033 | Lightsail 서버 | 2026-11-28 | Claude | 통과: 컨테이너 주 프로세스 kill -9 → 1초 만에 첫 화면 응답(재시작 횟수 1). Docker 서비스 자동 시작 enabled. 서버 재부팅 시험(ST-041)은 미실시 |
+| ST-040 | SWR-033 | Lightsail 서버 | 2026-11-28 | Claude | 통과: 컨테이너 주 프로세스 kill -9 → 1초 만에 첫 화면 응답(재시작 횟수 1). Docker 서비스 자동 시작 enabled |
 | ST-048 | SWR-052 | 인터넷 → 서버 공인 IP | 2026-11-28 | Claude | 통과: 22·80 열림, 443·8080·2375 닫힘 |
 | ST-049 | SWR-054 | release 실행 로그 2,494줄 | 2026-11-28 | Claude | 통과: 서버 IP 0건, 개인키 0건(비밀값은 *** 마스킹 10곳). 저장소 비밀값 스캔(gitleaks) 통과 |
 | ST-057 | SWR-040, SWR-014 | iPhone Safari(민수님), 인터넷 → 서버 v0.1.1(http://<서버IP>/). PC 브라우저로 로컬 미리보기도 확인 | 2026-11-28 | 민수님 | 통과(iPhone Safari 화면 표시·동작): "iPhone Safari에서 뜨는 것 확인했고, … 정상 동작하는 것 확인했어." iPad Safari·안드로이드·PC Edge, 새로고침 유지의 개별 확인은 기록 없음 |
+| ST-041 | SWR-033 | Lightsail 서버 재부팅(민수님 "나머지 진행해") | 2026-11-28 | Claude | 통과: 운영체제 부팅 22:15:07 → 컨테이너 시작 22:15:17(10초, 기준 5분). 재부팅 명령부터 인터넷 응답까지 25초, 버전 v0.1.1 유지 |
