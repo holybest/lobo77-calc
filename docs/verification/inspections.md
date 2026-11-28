@@ -13,3 +13,5 @@
 | SWR-057 | [최초 서버 준비 기록](../operations/server-setup.md)이 있고, 수작업은 C-11 범위(실행 환경 설치, 배포 자격 등록, 배포 스크립트 설치)뿐이다. HTTP 포트 개방은 미완료(AWS 콘솔 필요) | 2026-11-28 | Claude | 통과(포트 개방 대기) |
 | SWR-058 | 원격 브랜치: main, develop, feature/SWR-001-…, feature/SWR-051-…. 병합 경로는 feature → develop(PR #1, #2). release/*는 첫 릴리스에서 확인 | 2026-11-28 | Claude | 통과(release 경로는 릴리스 때 재확인) |
 | SWR-059 | `reqs/`에 Doorstop 문서 STK·C·L·SWR이 있고, 모든 자동 테스트 주석 `@see`가 SWR ID를 가리킨다(trace_check 오류 0) | 2026-11-28 | Claude | 통과 |
+| SWR-052 | Lightsail 방화벽: 민수님이 HTTP(TCP 80, 모든 IPv4) 규칙을 추가한 화면 확인(2026-11-28). SSH 22는 기존 규칙 유지. 외부 포트 확인과 일치 | 2026-11-28 | 민수님(화면), Claude | 통과 |
+| SWR-054 | release.yml은 배포 정보를 production 환경 비밀값(DEPLOY_HOST, DEPLOY_KNOWN_HOSTS, DEPLOY_SSH_KEY)으로만 읽는다. 키 파일은 trap으로 삭제 | 2026-11-28 | Claude | 통과 |
