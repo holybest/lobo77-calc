@@ -66,22 +66,28 @@ test('ST-001-024 게임 기능 묶음', async ({ page }) => {
 
 /**
  * @test ST-005-006 입력 수단
- * @brief 목적: 입력 요소가 카드 17개와 NEW뿐이고 숫자 키가 누적값을 바꾸지 않는지 확인한다
+ * @brief 목적: 입력 요소가 카드 17개와 NEW뿐이고, 숫자 키는 무시되며, 포커스된 버튼의 Enter·Space는 한 번 누름으로 처리되는지 확인한다(CR-002)
  * @par 입력
- *   화면의 button·input 요소, 키보드 "5"
+ *   화면의 button·input 요소, 키보드 "5", 카드 5 버튼에 포커스 후 Enter, 이어서 Space
  * @par 절차
  *   1. 요소를 센다
  *   2. 숫자 키를 누른다
+ *   3. 카드 5에 포커스를 두고 Enter, Space를 한 번씩 누른다
  * @par 예상 출력
- *   button 18개, input·select·textarea 0개, 누적값 0 유지
- * @see SWR-003
+ *   button 18개, input·select·textarea 0개, 숫자 키 뒤 0 유지, Enter 뒤 5, Space 뒤 10
+ * @see SWR-003, SWR-024
  */
-test('ST-005-006 입력은 버튼 18개뿐', async ({ page }) => {
+test('ST-005-006 입력은 버튼 18개와 버튼의 Enter·Space뿐', async ({ page }) => {
   await open(page);
   await expect(page.locator('button')).toHaveCount(18);
   await expect(page.locator('input, select, textarea')).toHaveCount(0);
   await page.keyboard.press('5');
   await expect(total(page)).toHaveText('0');
+  await card(page, 5).focus();
+  await page.keyboard.press('Enter');
+  await expect(total(page)).toHaveText('5');
+  await page.keyboard.press('Space');
+  await expect(total(page)).toHaveText('10');
 });
 
 /**

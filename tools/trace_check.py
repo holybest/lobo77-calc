@@ -58,7 +58,8 @@ def passed_rows(path: str, column: int) -> set[str]:
     if file.exists():
         for line in file.read_text(encoding="utf-8").splitlines():
             cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            if len(cells) > column and cells[-1].startswith("통과"):
+            verdict = re.split(r"[:：]", cells[-1], maxsplit=1)[0].strip() if cells else ""
+            if len(cells) > column and verdict == "통과":  # '통과(부분)' 등은 통과가 아니다(CR-002)
                 rows.update(SWR_ID.findall(cells[column]))
     return rows
 
