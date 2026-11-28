@@ -1,6 +1,6 @@
 # 시스템 테스트 보고서 (v8) — Lobo77 계산기 웹
 
-- 기준: SW 요구사항 명세서 1.1
+- 기준: SW 요구사항 명세서 1.1(v0.1.1), 1.2(v0.1.2, CR-002)
 - 배포 전 시험 환경: 실행 이미지를 서버와 같은 제한으로 띄우고, 개발 컨테이너의 Playwright 1.65.1로 시험했다.
   - 기준 화면 8개(SWR-040)를 썼다. Chromium은 Android Chrome과 PC Chrome·Edge, WebKit은 iPhone·iPad Safari를 대신한다.
 - 배포 뒤 시험: `verify_stage: post-release` 항목은 릴리스 뒤 `trace_check.py --post-release`로 확인한다(CR-001). 결과는 아래 3절에 이어 적는다.
@@ -51,3 +51,8 @@
 ## 승인 기록
 
 - 2026-11-28, 민수님 일괄 승인: "이후 단계는 내가 모두 승인한 걸로 하고 계획한 모든 단계 진행하고 이슈 확인해줘."
+
+## 4. v0.1.2 (CR-002) 회귀 시험
+
+- 변경: SWR-003 문장(키보드), verify_stage 보완, 통과 판정 엄격화. 코드 변경 없음.
+- ST-005-006을 Enter·Space 동작까지 시험하도록 바꿨다 → 8개 환경 통과. 나머지 시스템 시험은 회귀 시험으로 CI(runtime-image, release build)에서 다시 실행한다.
